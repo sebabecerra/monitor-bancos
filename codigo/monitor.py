@@ -7,7 +7,9 @@ from pathlib import Path
 import pandas as pd
 # Uso: python monitor.py [carpeta data] [archivo de salida]. Sin argumentos usa Dropbox/bancos/data.
 D = Path(sys.argv[1] if len(sys.argv) > 1 else Path.home()/"Library/CloudStorage/Dropbox/bancos/data").expanduser().resolve()
-SALIDA = Path(sys.argv[2]) if len(sys.argv) > 2 else Path(__file__).resolve().parent.parent/"datos"/"panel_bancos.json"
+AQUI = Path(__file__).resolve().parent
+WEB = AQUI.parent/"datos"                       # carpeta de datos de la página, si se corre dentro del repositorio
+SALIDA = Path(sys.argv[2]) if len(sys.argv) > 2 else (WEB if WEB.is_dir() else AQUI)/"panel_bancos.json"
 NOMBRES = {"001":"Banco de Chile","009":"Internacional","012":"BancoEstado","014":"Scotiabank","016":"BCI","017":"Banco do Brasil","027":"CorpBanca","028":"BICE","031":"HSBC","037":"Santander","039":"Itaú","041":"JP Morgan","043":"Nación Argentina","045":"Tokyo-Mitsubishi","049":"Security","051":"Falabella","052":"Deutsche","053":"Ripley","054":"Rabobank","055":"Consorcio","056":"Penta","057":"Paris","058":"DNB","059":"BTG Pactual","060":"China Construction","061":"Bank of China","062":"Tanner","504":"BBVA","063":"Tenpo","999":"Sistema bancario"}
 # cuenta hasta 2021 (millones) y desde 2022 (pesos)
 BAL = {"activos":("1000000","100000000"),"coloc":("5100000","500000000"),"com":("1302000","145000000"),"viv":("1304000","146000000"),"con":("1305000","148000000"),"vista":("2100000","241000000"),"plazo":("2200000","242000000"),"bonos":("2400000","245000000"),"patr":("3000000","300000000"),"prov":("1309000","149000000"),"coloc_ca":(None,"505000000"),"comex":("1302200","145400200")}
@@ -87,6 +89,13 @@ mo = pd.DataFrame.from_dict(mora, orient="index")
 t = t.join(mo.drop(columns="vencida"), how="left")
 t["vencida"] = t.vencida.fillna(mo.vencida)
 for c in (*MORA, *SOLO): t[c] = t[c] if c in t else float("nan")
+# Abril y mayo de 2019: el ZIP viene sin mora consolidada. Se usa el índice por cartera (%) del
+# Reporte Mensual de Información Financiera del Sistema Bancario de la CMF, hoja "Mora y Deteriorada".
+for x in pd.read_csv(AQUI/"mora_abr_may_2019.csv", dtype={"banco": str}).itertuples():
+    k = (x.banco, pd.Period(x.fecha, "M"))
+    if k in t.index and pd.isna(t.loc[k, "m_tot"]):
+        for m, base, pct in (("m_tot","coloc",x.total),("m_com","com",x.comercial),("m_viv","viv",x.vivienda),("m_con","con",x.consumo)):
+            t.loc[k, m] = pct/100*t.loc[k, base]
 t.index.names = ["banco","per"]
 filas = []
 for b, g in t.groupby(level=0):

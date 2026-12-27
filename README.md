@@ -15,6 +15,7 @@ Los datos son públicos y vienen de la Comisión para el Mercado Financiero (CMF
 | `datos/panel_bancos.json` | Los datos del monitor: una fila por banco y mes |
 | `notebooks/CMF_bancos.ipynb` | Descarga los datos desde la CMF, en Mac o en Colab |
 | `codigo/monitor.py` | Calcula los indicadores y arma `panel_bancos.json` |
+| `codigo/mora_abr_may_2019.csv` | Mora de abril y mayo de 2019, tomada del reporte mensual de la CMF |
 
 ## Cómo actualizarlo cada mes
 
