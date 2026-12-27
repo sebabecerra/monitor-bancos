@@ -10,7 +10,7 @@ a{color:var(--acento);text-underline-offset:4px}a:hover{color:#ffd166}
 .hoja{max-width:1360px;margin:0 auto;padding:0 28px}
 main.hoja{padding-top:32px}
 .marca{display:flex;align-items:center;gap:clamp(14px,1.8vw,26px);margin:0 0 14px}
-.marca .logo{flex:none}.marca .logo img{display:block;width:clamp(74px,8vw,110px);height:auto}
+.marca .logo{flex:none}.marca .logo img{display:block;width:clamp(59px,6.4vw,88px);height:auto}
 .marca #volver{margin-left:auto;flex:none;align-self:flex-start;padding:8px 0;font-size:15px;text-decoration:none;color:var(--color-fg)}.marca #volver:hover{color:var(--acento)}
 .mb .marca h1{margin:0}
 @media(max-width:760px){main.hoja{padding-top:16px}.marca{flex-wrap:wrap}.marca #volver{order:-1;width:100%;text-align:right;padding:4px 0}.marca h1{flex:1;min-width:0;font-size:29px}}
