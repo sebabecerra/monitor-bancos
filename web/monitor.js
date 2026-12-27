@@ -65,7 +65,7 @@ dash.draw('cresumen', (el) => {
 });
 dash.draw('cifras', (el) => {
   if (!compara()) { el.replaceChildren(); return; }
-  const F = finales(), cols = [['coloc', 1, 1e6], ['cuota', 1], ['g_coloc', 1], ['util12', 0, 1e3], ['roe', 1], ['mora', 2], ['efic', 1]];
+  const F = finales(), cols = [['coloc', 1, 1e6], ['cuota', 1], ['g_coloc', 1], ['util12', 0, 1e3], ['roe', 1], ['mora', 2], ['efic', 1], ['iac_u', 1]];
   el.replaceChildren(...[...lista(), '999'].map((b) => { const tr = document.createElement('tr'), a = document.createElement('td'), x = F[b] || {}, i = raya(b); i.style.marginRight = '10px'; a.append(i, nombreDe(b)); tr.append(a);
     cols.forEach(([k, d, v = 1]) => { const td = document.createElement('td'); td.textContent = N(x[k] == null ? null : x[k] / v, d); tr.append(td); }); return tr; }));
 });
@@ -126,7 +126,9 @@ const G = {
   larga: {s: [['mora', 'Mora 90+, con filiales'], ['vencida', 'Vencidos, hasta 2008'], ['mora_solo', 'Mora 90+, banco solo']], u: '%', d: 2, cero: true, gris: 2},
   prov: {s: COM.map(([k, n]) => ['prov_' + k, n]), u: '%', d: 2, cero: true}, gprov: {par: 'gprov', u: '%', d: 2},
   margen: {s: [['mi_ing', 'Ganados'], ['mi_gas', 'Pagados'], ['mi_net', 'Margen']], u: '%', d: 2, cero: true},
-  fondeo: {s: [['vista', 'A la vista'], ['plazo', 'A plazo'], ['bonos', 'Bonos']], div: 1e6, u: '', cero: true}, apal: {par: 'apal', u: '%', cero: true}
+  fondeo: {s: [['vista', 'A la vista'], ['plazo', 'A plazo'], ['bonos', 'Bonos']], div: 1e6, u: '', cero: true}, apal: {par: 'apal', u: '%', cero: true},
+  solv: {par: 'iac', u: '%', corta: '2002-06', techo: 40, marca: ['2020-12']},
+  calidad: {s: [['iac', 'Patrimonio efectivo'], ['t1', 'Capital nivel 1'], ['cet1', 'Capital básico, CET1']], u: '%', corta: '2020-12', techo: 40, marca: []}
 };
 /* Qué muestra cada tarjeta al comparar: una línea por banco (k), una por banco según la cartera elegida (car) o una tabla del último mes (tab). */
 const porCartera = (p, tot) => ({tot, com: p + 'com', viv: p + 'viv', con: p + 'con'});
@@ -144,6 +146,8 @@ const CMP = {
   roe: {k: 'roe', t: 'Rentabilidad sobre patrimonio', s: 'ROE de 12 meses, %', u: '%'},
   margen: {k: 'mi_net', t: 'Margen de intereses', s: 'Intereses y reajustes ganados menos pagados, 12 meses, % de los activos promedio', u: '%', d: 2, cero: true},
   apal: {k: 'apal', t: 'Patrimonio sobre activos', s: 'Razón contable, %. No es el indicador de Basilea', u: '%', cero: true},
+  solv: {k: 'iac', t: 'Solvencia', s: 'Índice de adecuación de capital: patrimonio efectivo, % de los activos ponderados por riesgo. Desde junio de 2002. Se corta en 40%', u: '%', corta: '2002-06', techo: 40, marca: ['2020-12']},
+  calidad: {k: 'cet1', t: 'Capital básico, CET1', s: 'El capital de mejor calidad, % de los activos ponderados por riesgo. Desde diciembre de 2020. Se corta en 40%', u: '%', corta: '2020-12', techo: 40, marca: []},
   comex: {t: 'Qué empuja el crédito comercial', s: 'Último mes. Aporte al crecimiento nominal en 12 meses, puntos porcentuales', tab: [['Comercio exterior', 'inc_comex', 1], ['Resto comercial', 'inc_resto', 1], ['Crecimiento total', 'g_com', 1]]},
   tarjetas: {t: 'Qué empuja el crédito de consumo', s: 'Último mes. Aporte al crecimiento nominal en 12 meses, puntos porcentuales', tab: [['Créditos en cuotas', 'inc_cuo', 1], ['Tarjetas de crédito', 'inc_tar', 1], ['Líneas y otros', 'inc_ocon', 1], ['Crecimiento total', 'g_con', 1]]},
   utilidad: {t: 'Qué explica la utilidad', s: 'Último mes. Resultado de 12 meses, % de los activos promedio', tab: [['Intereses y reajustes', 'ut_int', 2], ['Comisiones', 'ut_com', 2], ['Financiero y otros', 'ut_otro', 2], ['Gastos operacionales', 'ut_gas', 2], ['Provisiones', 'ut_prov', 2], ['Impuestos', 'ut_imp', 2], ['ROA', 'roa', 2]]},
@@ -200,9 +204,10 @@ dash.draw('g', (el) => {
   const prom = g.prom && base.length ? base.at(-1)[g.prom] : null; if (prom != null) { lo = Math.min(lo, prom); hi = Math.max(hi, prom); }
   if (g.cero || lo > 0 && lo < hi * .35) lo = Math.min(0, lo);
   if (g.recorte) { hi = Math.min(hi, g.recorte); lo = Math.max(Math.min(0, lo), -g.recorte); }
+  if (g.techo && lo < g.techo) hi = Math.min(hi, g.techo);
   const y = d3.scaleLinear([lo, hi], [H - m.b, m.t]).nice(5).clamp(true);
   const paso = y.ticks(5); ejes(svg, x, y, W, H, m, (v) => N(v, paso[1] - paso[0] < 1 ? (paso[1] - paso[0] < .1 ? 2 : 1) : 0), true);
-  for (const q of ['2008-01', '2022-01']) if (base[0].fecha < q) svg.append('line').attr('x1', x(fecha(q))).attr('x2', x(fecha(q))).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '3 4');
+  for (const q of g.marca || ['2008-01', '2022-01']) if (base[0].fecha < q) svg.append('line').attr('x1', x(fecha(q))).attr('x2', x(fecha(q))).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '3 4');
   if (g.apila) {
     const ac = base.map(() => 0);
     S.forEach((s) => { const pts = s.p.map((q, i) => { const y0 = ac[i]; ac[i] += q.v || 0; return {x: q.x, y0, y1: ac[i]}; });
@@ -273,7 +278,7 @@ let orden = {k: 'coloc', s: -1};
 const DEC = {coloc: 0, util12: 0, mora: 2, prov: 2, cuota: 2};
 dash.draw('tabla', (el) => {
   const u = dash.data('ultimo'); if (u.status !== 'ok' || !u.data) { el.replaceChildren(); return; }
-  const {k, s} = orden, cols = ['nombre', 'coloc', 'cuota', 'g_coloc', 'util12', 'roe', 'efic', 'mora', 'prov', 'apal'];
+  const {k, s} = orden, cols = ['nombre', 'coloc', 'cuota', 'g_coloc', 'util12', 'roe', 'efic', 'mora', 'prov', 'apal', 'iac_u'];
   const rows = [...u.data].sort((a, b) => a[k] == null ? 1 : b[k] == null ? -1 : k === 'nombre' ? s * a[k].localeCompare(b[k], 'es') : s * (a[k] - b[k]));
   el.replaceChildren(...rows.map((r) => { const tr = document.createElement('tr'); tr.dataset.key = r.nombre; tr.tabIndex = 0; if (lista().includes(r.banco)) tr.className = 'on';
     const ir = () => toca(r.banco); tr.onclick = ir; tr.onkeydown = (e) => { if (e.key === 'Enter') ir(); };

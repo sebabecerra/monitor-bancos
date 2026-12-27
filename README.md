@@ -19,7 +19,7 @@ Los datos son públicos y vienen de la Comisión para el Mercado Financiero (CMF
 
 ## Cómo actualizarlo cada mes
 
-1. Corre `notebooks/CMF_bancos.ipynb`: las celdas 1 a 4 y la 8 (mora).
+1. Corre `notebooks/CMF_bancos.ipynb`: las celdas 1 a 5 y la 8 (mora). La 5 baja la solvencia.
 2. Arma los datos:
 
    ```

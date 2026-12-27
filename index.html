@@ -10,7 +10,7 @@
 <link rel="canonical" href="https://sebabecerra.github.io/monitor-bancos/">
 <meta name="theme-color" content="#050608">
 <link rel="icon" href="web/favicon.png" type="image/png">
-<link rel="stylesheet" href="web/estilo.css?v=9">
+<link rel="stylesheet" href="web/estilo.css?v=11">
 </head>
 <body>
 <main class="hoja">
@@ -38,7 +38,8 @@
 
   <section class="mb-card dos" id="cifras">
     <h2>Cifras del último mes</h2>
-    <div class="mb-wrap"><table data-source="ultimo" data-row-key="nombre"><thead><tr><th scope="col">Banco</th><th scope="col">Colocaciones, billones $</th><th scope="col">Mercado, %</th><th scope="col">Crecimiento, %</th><th scope="col">Utilidad 12 m, miles de mill. $</th><th scope="col">ROE, %</th><th scope="col">Mora 90+, %</th><th scope="col">Eficiencia, %</th></tr></thead><tbody data-draw="cifras"></tbody></table></div>
+    <p class="mb-sub">La solvencia es el último dato publicado, que sale más tarde que el resto.</p>
+    <div class="mb-wrap"><table data-source="ultimo" data-row-key="nombre"><thead><tr><th scope="col">Banco</th><th scope="col">Colocaciones, billones $</th><th scope="col">Mercado, %</th><th scope="col">Crecimiento, %</th><th scope="col">Utilidad 12 m, miles de mill. $</th><th scope="col">ROE, %</th><th scope="col">Mora 90+, %</th><th scope="col">Eficiencia, %</th><th scope="col">Solvencia, %</th></tr></thead><tbody data-draw="cifras"></tbody></table></div>
   </section>
   <section class="mb-kpis uno" id="indicadores">
     <div class="mb-card mb-kpi" id="kpi-coloc" data-embeddable><h3>Colocaciones</h3><div class="v" data-draw="val" data-k="coloc" data-source="foco" data-field="coloc" data-row="0">—</div><div class="d"><span data-draw="dif" data-k="g_coloc" data-source="foco" data-field="g_coloc" data-row="0">—</span> en 12 meses, nominal</div><div class="mb-spark" data-draw="spark" data-k="coloc" data-source="panel"></div></div>
@@ -66,6 +67,8 @@
     <div class="mb-card" id="g-margen" data-source="panel" data-embeddable><h3 class="uno">Margen de intereses</h3><p class="mb-sub uno">Intereses y reajustes de 12 meses, % de los activos promedio</p><div class="mb-leg uno"><span><i class="c0"></i>Ganados</span><span><i class="c1"></i>Pagados</span><span><i class="c2"></i>Margen</span></div><div class="mb-cab dos"><h3 data-draw="ctit" data-g="margen"></h3></div><p class="mb-sub dos" data-draw="csub" data-g="margen"></p><div class="mb-leg dos" data-draw="cleg" data-g="margen"></div><div class="mb-box dash-skeleton" data-draw="g" data-g="margen"></div></div>
     <div class="mb-card" id="g-fondeo" data-source="panel" data-embeddable><h3 class="uno">De dónde viene el financiamiento</h3><p class="mb-sub uno">Billones de pesos nominales</p><div class="mb-leg uno"><span><i class="c0"></i>Depósitos a la vista</span><span><i class="c1"></i>Depósitos a plazo</span><span><i class="c2"></i>Bonos y otros títulos emitidos</span></div><div class="mb-cab dos"><h3 data-draw="ctit" data-g="fondeo"></h3></div><p class="mb-sub dos" data-draw="csub" data-g="fondeo"></p><div class="mb-leg dos" data-draw="cleg" data-g="fondeo"></div><div class="mb-box dash-skeleton" data-draw="g" data-g="fondeo"></div></div>
     <div class="mb-card" id="g-apal" data-source="panel" data-embeddable><h3 class="uno">Patrimonio sobre activos</h3><p class="mb-sub uno">Razón contable, %. No es el indicador de Basilea</p><div class="mb-leg uno" data-draw="leg"></div><div class="mb-cab dos"><h3 data-draw="ctit" data-g="apal"></h3></div><p class="mb-sub dos" data-draw="csub" data-g="apal"></p><div class="mb-leg dos" data-draw="cleg" data-g="apal"></div><div class="mb-box dash-skeleton" data-draw="g" data-g="apal"></div></div>
+    <div class="mb-card" id="g-solv" data-source="panel" data-embeddable><h3 class="uno">Solvencia</h3><p class="mb-sub uno">Índice de adecuación de capital: patrimonio efectivo, % de los activos ponderados por riesgo. Desde junio de 2002. Se corta en 40%</p><div class="mb-leg uno" data-draw="leg"></div><div class="mb-cab dos"><h3 data-draw="ctit" data-g="solv"></h3></div><p class="mb-sub dos" data-draw="csub" data-g="solv"></p><div class="mb-leg dos" data-draw="cleg" data-g="solv"></div><div class="mb-box dash-skeleton" data-draw="g" data-g="solv"></div></div>
+    <div class="mb-card" id="g-calidad" data-source="panel" data-embeddable><h3 class="uno">Calidad del capital</h3><p class="mb-sub uno">% de los activos ponderados por riesgo. Desde diciembre de 2020. Se corta en 40%</p><div class="mb-leg uno"><span><i class="c0"></i>Patrimonio efectivo</span><span><i class="c1"></i>Capital nivel 1</span><span><i class="c2"></i>Capital básico, CET1</span></div><div class="mb-cab dos"><h3 data-draw="ctit" data-g="calidad"></h3></div><p class="mb-sub dos" data-draw="csub" data-g="calidad"></p><div class="mb-leg dos" data-draw="cleg" data-g="calidad"></div><div class="mb-box dash-skeleton" data-draw="g" data-g="calidad"></div></div>
   </section>
 
   <section class="mb-grid" id="comparacion">
@@ -88,6 +91,7 @@
         <th data-field="mora" scope="col"><button type="button">Mora 90+, %</button></th>
         <th data-field="prov" scope="col"><button type="button">Provisiones, %</button></th>
         <th data-field="apal" scope="col"><button type="button">Patrimonio / activos, %</button></th>
+        <th data-field="iac_u" scope="col"><button type="button">Solvencia, %</button></th>
       </tr></thead>
       <tbody data-draw="tabla"></tbody></table></div>
   </section>
@@ -102,6 +106,7 @@
     <li>Eficiencia: gastos operacionales sobre ingresos operacionales de 12 meses. Se calcula desde diciembre de 2008; en 2022 cambian las cuentas que la componen.</li>
     <li>Mora de abril y mayo de 2019: los archivos mensuales de la CMF no la traen por banco con filiales, así que se tomó de su Reporte Mensual de Información Financiera.</li>
     <li>Mora: créditos con 90 días o más de atraso sobre colocaciones a costo amortizado, del banco con sus filiales, igual que el índice que informa la CMF. El banco solo parte en 2009 y queda algo más bajo, porque cuenta la mora sin filiales sobre colocaciones con filiales. Provisiones: sobre colocaciones totales, sin provisiones adicionales. Gasto por riesgo: provisiones y castigos del período, menos lo recuperado.</li>
+    <li>Solvencia: índice de adecuación de capital que publica la CMF. Hasta noviembre de 2020 sigue la norma anterior y desde diciembre de 2020, Basilea III, así que las dos partes no se miden igual; la línea punteada marca el cambio. La API de la CMF no entrega el índice de Scotiabank antes de esa fecha. En las tablas aparece el último dato publicado, que sale más tarde que el resto.</li>
     <li>El crecimiento de un banco incluye fusiones. BICE incorpora a Security desde noviembre de 2025, Itaú a CorpBanca desde abril de 2016 y Scotiabank a BBVA desde septiembre de 2018.</li>
     <li>La selección de gráficos sigue, en parte, el capítulo de oferentes de crédito de los Informes de Estabilidad Financiera del Banco Central de 2022 a 2026. Aquí el crecimiento es nominal y ellos usan variación real, así que las cifras no son iguales.</li>
   </ul></details>
@@ -109,7 +114,7 @@
 </main>
 <footer class="pie"><div class="hoja"><p>Elaborado por <a href="https://sebabecerra.github.io/es/">Sebastián Becerra</a> con datos públicos de la <a href="https://www.cmfchile.cl/">Comisión para el Mercado Financiero (CMF)</a>. No es una publicación oficial de la CMF.</p></div></footer>
 <script src="web/d3.min.js"></script>
-<script src="web/base.js?v=6"></script>
-<script src="web/monitor.js?v=5"></script>
+<script src="web/base.js?v=8"></script>
+<script src="web/monitor.js?v=7"></script>
 </body>
 </html>
