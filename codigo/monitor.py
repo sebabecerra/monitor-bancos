@@ -106,6 +106,9 @@ if f.exists():
     t = t.join(c[list(SOLV)].rename(columns=SOLV), how="left")
 for c in SOLV.values(): t[c] = t[c] if c in t else float("nan")
 t.index.names = ["banco","per"]
+# UF del último día de cada mes: su variación en 12 meses convierte el crecimiento nominal en real
+f = D/"processed"/"indicadores"/"uf.csv"
+UF = pd.read_csv(f).assign(per=lambda x: pd.PeriodIndex(x.Fecha, freq="M")).sort_values("Fecha").groupby("per").Valor.last() if f.exists() else pd.Series(dtype=float, index=pd.PeriodIndex([], freq="M"))
 filas = []
 for b, g in t.groupby(level=0):
     g = g.droplevel(0)
@@ -132,6 +135,8 @@ for b, g in t.groupby(level=0):
     # comparaciones de 12 meses que cruzan un cambio de definición: no se muestran
     r.loc[r.index.year == 2008, "g_activos"] = None                                 # cambia la norma contable
     r.loc[r.index.year == 2004, ["g_com", "g_con"]] = None                          # cuentas corrientes pasan de comercial a su cartera
+    uf = UF.reindex(r.index); uf12 = uf/UF.reindex(r.index - 12).values
+    for c in ("coloc","com","viv","con"): r["r_"+c] = (((1 + r["g_"+c].astype(float)/100)/uf12 - 1)*100).round(2)
     prom = lambda c: g[c].rolling(13, min_periods=13).mean()
     r["roe"] = (g.util12/prom("patr")*100).round(2)
     r["roa"] = (g.util12/prom("activos")*100).round(3)

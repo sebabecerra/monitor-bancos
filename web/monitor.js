@@ -26,7 +26,7 @@ let lugar = {};   /* cada banco conserva su color mientras siga en la comparaci�
 const ranura = (b) => { const l = lista(); for (const k in lugar) if (!l.includes(k)) delete lugar[k]; l.forEach((k) => { if (lugar[k] == null) lugar[k] = [0, 1, 2, 3].find((i) => !Object.values(lugar).includes(i)); }); return lugar[b]; };
 const tono = (b) => b === '999' ? 'var(--cds-chart-muted)' : C[ranura(b)];
 const raya = (b) => d3.create('svg').attr('class', 'mb-ray').attr('width', 22).attr('height', 4).attr('aria-hidden', 'true').call((s) => s.append('line').attr('x2', 22).attr('y1', 2).attr('y2', 2).style('stroke', tono(b)).style('stroke-width', 3).style('stroke-dasharray', b === '999' ? null : MUESTRA[ranura(b)])).node();
-let cartera = 'tot';
+let cartera = 'tot', real = false;   /* real: crecimiento descontando la variación de la UF */
 const fila = () => { const f = dash.data('foco'); return f.status === 'ok' && f.data ? f.data[0] : null; };
 dash.draw('nombre', (el) => { const r = fila(); el.textContent = r ? r.nombre : '—'; });
 dash.draw('mes', (el) => { const r = fila(); el.textContent = r ? mesTxt(r.fecha) : '—'; });
@@ -115,7 +115,7 @@ function ejes(svg, x, y, W, H, m, fmt, nx) {
 }
 const COM = [['com', 'Comercial'], ['viv', 'Vivienda'], ['con', 'Consumo']];
 const G = {
-  cartera: {apila: true, s: COM, div: 1e6, u: ''}, crec: {s: COM.map(([k, n]) => ['g_' + k, n]), u: '%', recorte: 60},
+  cartera: {apila: true, s: COM, div: 1e6, u: ''}, crec: {s: COM.map(([k, n]) => ['g_' + k, n]), sr: COM.map(([k, n]) => ['r_' + k, n]), u: '%', recorte: 60},
   mora: {s: COM.map(([k, n]) => ['mora_' + k, n]), u: '%', d: 2, corta: '2019-01', cero: true}, roe: {par: 'roe', u: '%', prom: 'roe_prom'},
   comex: {barras: true, s: [['inc_comex', 'Comercio exterior'], ['inc_resto', 'Resto comercial'], ['g_com', 'Crecimiento total']], u: ' pp', recorte: 60},
   utilidad: {barras: true, d: 2, u: '%', s: [['ut_int', 'Intereses y reajustes'], ['ut_com', 'Comisiones'], ['ut_otro', 'Financiero y otros'], ['ut_gas', 'Gastos operacionales'], ['ut_prov', 'Provisiones'], ['ut_imp', 'Impuestos'], ['roa', 'ROA']], corta: '2008-12'},
@@ -136,7 +136,7 @@ const NCAR = {tot: 'Total', com: 'Comercial', viv: 'Vivienda', con: 'Consumo'}, 
 const deActivos = (k) => (r) => r.activos ? r[k] / r.activos * 100 : null;
 const CMP = {
   cartera: {k: 'cuota', t: 'Participación de mercado en el tiempo', s: '% de las colocaciones del sistema', u: '%', sis: false},
-  crec: {car: porCartera('g_', 'g_coloc'), t: 'Crecimiento', s: () => `Variación nominal en 12 meses de ${DEL[cartera]}, %. Se corta en ±60%`, u: '%', recorte: 60},
+  crec: {car: porCartera('g_', 'g_coloc'), carR: porCartera('r_', 'r_coloc'), t: 'Crecimiento', s: () => `Variación ${real ? 'real, sobre la UF,' : 'nominal'} en 12 meses de ${DEL[cartera]}, %. Se corta en ±60%`, u: '%', recorte: 60},
   mora: {car: porCartera('mora_', 'mora'), t: 'Mora de 90 días o más', s: () => `% de ${DEL[cartera]}, banco con filiales. Desde 2019`, u: '%', d: 2, corta: '2019-01', cero: true},
   prov: {car: porCartera('prov_', 'prov'), t: 'Provisiones', s: () => `Pérdida que el banco espera, % de ${DEL[cartera]}`, u: '%', d: 2, cero: true},
   adicionales: {car: porCartera('adi_', 'adi_tot'), t: 'Provisiones adicionales', s: () => `Colchón voluntario, % de ${DEL[cartera]}. Desde 2011`, u: '%', d: 2, corta: '2011-01', cero: true},
@@ -154,7 +154,11 @@ const CMP = {
   cambio: {t: 'Por qué cambió la utilidad', s: 'Último mes. Cambio frente a un año antes, miles de millones de pesos', tab: [['Ingresos', 'ca_ing', 0], ['Gastos operacionales', 'ca_gas', 0], ['Deterioros', 'ca_det', 0], ['Provisiones por clientes', 'ca_cli', 0], ['Provisiones adicionales', 'ca_adi', 0], ['Impuestos y otros', 'ca_otro', 0], ['Cambio de la utilidad', 'ca_util', 0]]},
   fondeo: {t: 'De dónde viene el financiamiento', s: 'Último mes. % de los activos', tab: [['Depósitos a la vista', deActivos('vista'), 1], ['Depósitos a plazo', deActivos('plazo'), 1], ['Bonos y otros títulos', deActivos('bonos'), 1], ['Patrimonio', deActivos('patr'), 1]]}
 };
-const claveDe = (c) => c.car ? c.car[cartera] : c.k;
+const claveDe = (c) => c.car ? (real && c.carR || c.car)[cartera] : c.k;
+dash.draw('screc', (el) => { el.textContent = real ? 'Variación en 12 meses por sobre la UF, %. El gráfico se corta en ±60%' : 'Variación nominal en 12 meses, %. El gráfico se corta en ±60%'; });
+dash.draw('real', (el) => {
+  el.replaceChildren(...[['Nominal', false], ['Real', true]].map(([n, v]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.setAttribute('aria-pressed', String(v === real)); b.onclick = () => { real = v; ['real', 'screc', 'csub', 'cleg', 'g'].forEach((d) => dash.draw(d)); }; return b; }));
+});
 dash.draw('ctit', (el) => { el.textContent = CMP[el.dataset.g].t; });
 dash.draw('csub', (el) => { const s = CMP[el.dataset.g].s; el.textContent = typeof s === 'function' ? s() : s; });
 dash.draw('car', (el) => {
@@ -189,7 +193,7 @@ dash.draw('g', (el) => {
   } else if (g.par) {
     S = [mk(base, g.par, base.length ? base[0].nombre : '', C[0], 2.4)];
     if (b !== '999' && base.length) S.unshift(mk((serie('999', true) || []).filter((r) => r.fecha >= base[0].fecha), g.par, 'Sistema bancario', 'var(--cds-chart-muted)', 1.8));
-  } else S = g.s.map(([k, n], i) => mk(base, k, n, g.gris === i ? 'var(--cds-chart-muted)' : g.negra === i ? 'var(--color-fg)' : C[(g.col?.[i] ?? i) % C.length], 2.2));
+  } else S = (real && g.sr || g.s).map(([k, n], i) => mk(base, k, n, g.gris === i ? 'var(--cds-chart-muted)' : g.negra === i ? 'var(--color-fg)' : C[(g.col?.[i] ?? i) % C.length], 2.2));
   const vals = S.flatMap((s) => s.p.map((q) => q.v)).filter((v) => v != null);
   if (!vals.length || vals.every((v) => v === 0)) { vacio(el, cmp ? 'Estos bancos no tienen datos para esta cartera.' : 'Esta institución no tiene datos para este gráfico.'); return; }
   const W = el.clientWidth, H = 250, m = {l: 44, r: 10, t: 12, b: 24};

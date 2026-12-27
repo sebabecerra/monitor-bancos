@@ -69,6 +69,7 @@ button.mb-chip{cursor:pointer}button.mb-chip:hover{border-color:var(--color-fg-m
 .mb-leg .mb-ray{margin-right:7px}
 #cifras th{color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium)}
 .mb-cab{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:center}
+.mb-dos{display:flex;flex-wrap:wrap;gap:6px}
 .mb-seg.mb-car button{font-size:var(--cds-font-size-caption);padding:5px 10px}
 .mb-cmp td,.mb-cmp th{white-space:normal!important;cursor:default}
 .mb-cmp tbody tr{cursor:default}.mb-cmp tr.t td{font-weight:var(--cds-font-weight-medium)}
