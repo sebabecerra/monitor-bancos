@@ -1,4 +1,4 @@
-/* Gráficos, indicadores y tabla. Cada gráfico se define en G y se ubica en index.html con data-g. */
+/* Gráficos, indicadores y tabla. Cada gráfico se define en G, su versión para comparar en CMP, y se ubica en index.html con data-g. */
 (() => {
 const nf = (d) => new Intl.NumberFormat('es-CL', {minimumFractionDigits: d, maximumFractionDigits: d});
 const N = (v, d = 1) => v == null ? '—' : nf(d).format(v).replace(/^-(?=[0,]+$)/, '').replace('-', '−');
@@ -11,11 +11,22 @@ const C = dash.colors;
 document.querySelectorAll('.mb-leg i').forEach((i) => { i.style.background = i.className === 'cl' ? 'var(--color-fg)' : i.className === 'cm' ? 'var(--cds-chart-muted)' : C[+i.className.slice(1) % C.length]; });
 
 dash.calc('foco', {inputs: ['panel'], title: 'Último mes de la institución elegida', description: 'La fila más reciente de la institución que muestra el filtro.',
-  fn: (panel) => { const u = panel.reduce((a, r) => r.fecha > a ? r.fecha : a, ''); const b = dash.params().banco || '999'; return panel.filter((r) => r.fecha === u && r.banco === b); }});
+  fn: (panel) => { const u = panel.reduce((a, r) => r.fecha > a ? r.fecha : a, ''); const b = String(dash.params().banco || '999').split(',')[0]; return panel.filter((r) => r.fecha === u && r.banco === b); }});
 dash.calc('ultimo', {inputs: ['panel'], title: 'Todos los bancos, último mes', description: 'Las filas del mes más reciente, sin el total del sistema.',
   fn: (panel) => { const u = panel.reduce((a, r) => r.fecha > a ? r.fecha : a, ''); return panel.filter((r) => r.fecha === u && r.banco !== '999').sort((a, b) => b.coloc - a.coloc); }});
 
-const elegido = () => dash.params().banco || '999';
+const lista = () => String(dash.params().banco || '999').split(',').slice(0, 4);
+const elegido = () => lista()[0];
+const compara = () => lista().length > 1;
+const elige = (l) => dash.setParams({banco: l.length ? l.join(',') : '999'});
+/* Un toque en la tabla, las barras o el mapa: con un banco lo cambia; al comparar, lo agrega o lo quita. */
+const toca = (b) => { const l = lista(); if (!compara()) return elige(b === l[0] ? [] : [b]); if (l.includes(b)) elige(l.filter((x) => x !== b)); else if (l.length < 4) elige([...l, b]); };
+const RAYA = [null, '9 4', '2 3', '10 3 2 3'], MUESTRA = [null, '6 3', '2 3', '8 3 2 3'];
+let lugar = {};   /* cada banco conserva su color mientras siga en la comparación */
+const ranura = (b) => { const l = lista(); for (const k in lugar) if (!l.includes(k)) delete lugar[k]; l.forEach((k) => { if (lugar[k] == null) lugar[k] = [0, 1, 2, 3].find((i) => !Object.values(lugar).includes(i)); }); return lugar[b]; };
+const tono = (b) => b === '999' ? 'var(--cds-chart-muted)' : C[ranura(b)];
+const raya = (b) => d3.create('svg').attr('class', 'mb-ray').attr('width', 22).attr('height', 4).attr('aria-hidden', 'true').call((s) => s.append('line').attr('x2', 22).attr('y1', 2).attr('y2', 2).style('stroke', tono(b)).style('stroke-width', 3).style('stroke-dasharray', b === '999' ? null : MUESTRA[ranura(b)])).node();
+let cartera = 'tot';
 const fila = () => { const f = dash.data('foco'); return f.status === 'ok' && f.data ? f.data[0] : null; };
 dash.draw('nombre', (el) => { const r = fila(); el.textContent = r ? r.nombre : '—'; });
 dash.draw('mes', (el) => { const r = fila(); el.textContent = r ? mesTxt(r.fecha) : '—'; });
@@ -34,11 +45,36 @@ dash.draw('banco', (sel) => {
   sel.value = elegido();
   sel.onchange = () => dash.setParams({banco: sel.value});
 });
+const ultimos = () => { const u = dash.data('ultimo'); return u.status === 'ok' && u.data ? u.data : []; };
+const nombreDe = (b) => b === '999' ? 'Sistema bancario' : (ultimos().find((r) => r.banco === b) || {}).nombre || b;
+const finales = () => { const p = dash.data('panel'); if (p.status !== 'ok') return {}; const u = p.data.reduce((a, r) => r.fecha > a ? r.fecha : a, ''); return Object.fromEntries(p.data.filter((r) => r.fecha === u).map((r) => [r.banco, r])); };
+dash.draw('agregar', (sel) => {
+  const l = lista(), lleno = l.length >= 4;
+  sel.replaceChildren(new Option(lleno ? 'Máximo 4 bancos' : compara() ? '+ Agregar banco' : l[0] === '999' ? '+ Comparar bancos' : '+ Comparar con otro', ''), ...ultimos().filter((r) => !l.includes(r.banco)).map((r) => new Option(r.nombre, r.banco)));
+  sel.value = ''; sel.disabled = lleno;
+  sel.onchange = () => { if (sel.value) elige([...l.filter((b) => b !== '999'), sel.value]); };
+});
+dash.draw('chips', (el) => {
+  if (!compara()) { el.replaceChildren(); return; }
+  const l = lista(), sis = document.createElement('span'); sis.className = 'mb-chip'; sis.append(raya('999'), 'Sistema');
+  el.replaceChildren(...l.map((b) => { const c = document.createElement('button'); c.type = 'button'; c.className = 'mb-chip'; c.setAttribute('aria-label', 'Quitar ' + nombreDe(b)); c.append(raya(b), nombreDe(b)); c.onclick = () => elige(l.filter((x) => x !== b)); return c; }), sis);
+});
+dash.draw('cresumen', (el) => {
+  const f = fila(); if (!f || !compara()) { el.textContent = ''; return; }
+  const n = lista().map(nombreDe); el.textContent = `Comparación de ${n.slice(0, -1).join(', ')} y ${n.at(-1)} con el sistema bancario. Las cifras son de ${mesTxt(f.fecha)}.`;
+});
+dash.draw('cifras', (el) => {
+  if (!compara()) { el.replaceChildren(); return; }
+  const F = finales(), cols = [['coloc', 1, 1e6], ['cuota', 1], ['g_coloc', 1], ['util12', 0, 1e3], ['roe', 1], ['mora', 2], ['efic', 1]];
+  el.replaceChildren(...[...lista(), '999'].map((b) => { const tr = document.createElement('tr'), a = document.createElement('td'), x = F[b] || {}, i = raya(b); i.style.marginRight = '10px'; a.append(i, nombreDe(b)); tr.append(a);
+    cols.forEach(([k, d, v = 1]) => { const td = document.createElement('td'); td.textContent = N(x[k] == null ? null : x[k] / v, d); tr.append(td); }); return tr; }));
+});
 document.querySelectorAll('.mb-seg button').forEach((b) => b.addEventListener('click', () => dash.setParams({anios: +b.dataset.anios})));
 dash.onData(() => {
   const a = dash.params().anios ?? 5;
   document.querySelectorAll('.mb-seg button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.anios === a)));
-  document.querySelectorAll('#nota-bice').forEach((p) => { p.hidden = elegido() !== '028'; });
+  document.querySelectorAll('#nota-bice').forEach((p) => { p.hidden = !lista().includes('028'); });
+  document.querySelector('.mb').classList.toggle('comp', compara());
 });
 
 function serie(banco, todo) {
@@ -92,6 +128,46 @@ const G = {
   margen: {s: [['mi_ing', 'Ganados'], ['mi_gas', 'Pagados'], ['mi_net', 'Margen']], u: '%', d: 2, cero: true},
   fondeo: {s: [['vista', 'A la vista'], ['plazo', 'A plazo'], ['bonos', 'Bonos']], div: 1e6, u: '', cero: true}, apal: {par: 'apal', u: '%', cero: true}
 };
+/* Qué muestra cada tarjeta al comparar: una línea por banco (k), una por banco según la cartera elegida (car) o una tabla del último mes (tab). */
+const porCartera = (p, tot) => ({tot, com: p + 'com', viv: p + 'viv', con: p + 'con'});
+const NCAR = {tot: 'Total', com: 'Comercial', viv: 'Vivienda', con: 'Consumo'}, DEL = {tot: 'las colocaciones totales', com: 'la cartera comercial', viv: 'la cartera de vivienda', con: 'la cartera de consumo'};
+const deActivos = (k) => (r) => r.activos ? r[k] / r.activos * 100 : null;
+const CMP = {
+  cartera: {k: 'cuota', t: 'Participación de mercado en el tiempo', s: '% de las colocaciones del sistema', u: '%', sis: false},
+  crec: {car: porCartera('g_', 'g_coloc'), t: 'Crecimiento', s: () => `Variación nominal en 12 meses de ${DEL[cartera]}, %. Se corta en ±60%`, u: '%', recorte: 60},
+  mora: {car: porCartera('mora_', 'mora'), t: 'Mora de 90 días o más', s: () => `% de ${DEL[cartera]}, banco con filiales. Desde 2019`, u: '%', d: 2, corta: '2019-01', cero: true},
+  prov: {car: porCartera('prov_', 'prov'), t: 'Provisiones', s: () => `Pérdida que el banco espera, % de ${DEL[cartera]}`, u: '%', d: 2, cero: true},
+  adicionales: {car: porCartera('adi_', 'adi_tot'), t: 'Provisiones adicionales', s: () => `Colchón voluntario, % de ${DEL[cartera]}. Desde 2011`, u: '%', d: 2, corta: '2011-01', cero: true},
+  cob: {car: porCartera('cob_', 'cobertura'), t: 'Provisiones sobre mora', s: () => `Provisiones, % de la mora de ${DEL[cartera]}. Desde 2019. Se corta en 1.000%`, u: '%', d: 0, corta: '2019-01', cero: true, recorte: 1000},
+  gprov: {k: 'gprov', t: 'Gasto por riesgo de crédito', s: 'Gasto neto de 12 meses, % de las colocaciones promedio', u: '%', d: 2},
+  larga: {k: 'mora_solo', t: 'Créditos impagos, serie larga', s: 'Mora de 90 días o más del banco sin filiales, % de las colocaciones. Desde 2009', u: '%', d: 2, corta: '2009-01', cero: true},
+  roe: {k: 'roe', t: 'Rentabilidad sobre patrimonio', s: 'ROE de 12 meses, %', u: '%'},
+  margen: {k: 'mi_net', t: 'Margen de intereses', s: 'Intereses y reajustes ganados menos pagados, 12 meses, % de los activos promedio', u: '%', d: 2, cero: true},
+  apal: {k: 'apal', t: 'Patrimonio sobre activos', s: 'Razón contable, %. No es el indicador de Basilea', u: '%', cero: true},
+  comex: {t: 'Qué empuja el crédito comercial', s: 'Último mes. Aporte al crecimiento nominal en 12 meses, puntos porcentuales', tab: [['Comercio exterior', 'inc_comex', 1], ['Resto comercial', 'inc_resto', 1], ['Crecimiento total', 'g_com', 1]]},
+  tarjetas: {t: 'Qué empuja el crédito de consumo', s: 'Último mes. Aporte al crecimiento nominal en 12 meses, puntos porcentuales', tab: [['Créditos en cuotas', 'inc_cuo', 1], ['Tarjetas de crédito', 'inc_tar', 1], ['Líneas y otros', 'inc_ocon', 1], ['Crecimiento total', 'g_con', 1]]},
+  utilidad: {t: 'Qué explica la utilidad', s: 'Último mes. Resultado de 12 meses, % de los activos promedio', tab: [['Intereses y reajustes', 'ut_int', 2], ['Comisiones', 'ut_com', 2], ['Financiero y otros', 'ut_otro', 2], ['Gastos operacionales', 'ut_gas', 2], ['Provisiones', 'ut_prov', 2], ['Impuestos', 'ut_imp', 2], ['ROA', 'roa', 2]]},
+  cambio: {t: 'Por qué cambió la utilidad', s: 'Último mes. Cambio frente a un año antes, miles de millones de pesos', tab: [['Ingresos', 'ca_ing', 0], ['Gastos operacionales', 'ca_gas', 0], ['Deterioros', 'ca_det', 0], ['Provisiones por clientes', 'ca_cli', 0], ['Provisiones adicionales', 'ca_adi', 0], ['Impuestos y otros', 'ca_otro', 0], ['Cambio de la utilidad', 'ca_util', 0]]},
+  fondeo: {t: 'De dónde viene el financiamiento', s: 'Último mes. % de los activos', tab: [['Depósitos a la vista', deActivos('vista'), 1], ['Depósitos a plazo', deActivos('plazo'), 1], ['Bonos y otros títulos', deActivos('bonos'), 1], ['Patrimonio', deActivos('patr'), 1]]}
+};
+const claveDe = (c) => c.car ? c.car[cartera] : c.k;
+dash.draw('ctit', (el) => { el.textContent = CMP[el.dataset.g].t; });
+dash.draw('csub', (el) => { const s = CMP[el.dataset.g].s; el.textContent = typeof s === 'function' ? s() : s; });
+dash.draw('car', (el) => {
+  el.replaceChildren(...Object.entries(NCAR).map(([k, n]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.setAttribute('aria-pressed', String(k === cartera)); b.onclick = () => { cartera = k; ['car', 'csub', 'cleg', 'g'].forEach((d) => dash.draw(d)); }; return b; }));
+});
+dash.draw('cleg', (el) => {
+  const c = CMP[el.dataset.g]; if (!compara() || c.tab) { el.replaceChildren(); return; }
+  const k = claveDe(c), F = c.corta || '';
+  el.replaceChildren(...[...lista(), ...(c.sis === false ? [] : ['999'])].map((b) => { const s = document.createElement('span'), hay = (serie(b) || []).some((r) => r.fecha >= F && r[k]); s.append(raya(b), nombreDe(b) + (hay ? '' : ' (sin datos)')); return s; }));
+});
+function tablaCmp(el, c) {
+  const F = finales(), bs = [...lista(), '999'], t = document.createElement('table'), th = document.createElement('thead'), tb = document.createElement('tbody'), h = document.createElement('tr'); t.className = 'mb-cmp';
+  h.append(document.createElement('th'), ...bs.map((b) => { const x = document.createElement('th'), i = raya(b); x.scope = 'col'; x.append(i, document.createElement('br'), b === '999' ? 'Sistema' : nombreDe(b)); return x; })); th.append(h);
+  c.tab.forEach(([n, k, d], j) => { const tr = document.createElement('tr'), a = document.createElement('td'); if (j === c.tab.length - 1 && typeof k === 'string') tr.className = 't'; a.textContent = n; tr.append(a);
+    bs.forEach((b) => { const td = document.createElement('td'), r = F[b]; td.textContent = N(!r ? null : typeof k === 'function' ? k(r) : r[k], d); tr.append(td); }); tb.append(tr); });
+  const w = document.createElement('div'); w.className = 'mb-wrap'; t.append(th, tb); w.append(t); el.replaceChildren(w);
+}
 dash.draw('leg', (el) => {
   const r = fila(); if (!r) { el.replaceChildren(); return; }
   const it = elegido() === '999' ? [[r.nombre, C[0]]] : [[r.nombre, C[0]], ['Sistema bancario', 'var(--cds-chart-muted)']];
@@ -99,20 +175,23 @@ dash.draw('leg', (el) => {
 });
 dash.draw('g', (el) => {
   if (!listo(el, 'panel')) return;
-  const g = G[el.dataset.g], b = elegido(), div = g.div || 1, d = g.d ?? 1;
-  let base = serie(b, g.todo) || []; if (g.corta) base = base.filter((r) => r.fecha >= g.corta);
+  const cmp = compara() ? CMP[el.dataset.g] : null; if (cmp?.tab) { tablaCmp(el, cmp); return; }
+  const g = cmp || G[el.dataset.g], b = elegido(), div = g.div || 1, d = g.d ?? 1;
+  let base = serie(cmp ? '999' : b, g.todo) || []; if (g.corta) base = base.filter((r) => r.fecha >= g.corta);
   const mk = (rows, k, n, c, w) => ({n, c, w, p: rows.map((r) => ({f: r.fecha, x: fecha(r.fecha), v: r[k] == null ? null : r[k] / div}))});
   let S;
-  if (g.par) {
+  if (cmp) {
+    const k = claveDe(g); S = [...(g.sis === false ? [] : ['999']), ...lista()].map((x) => ({...mk((serie(x) || []).filter((r) => !g.corta || r.fecha >= g.corta), k, nombreDe(x), tono(x), x === '999' ? 1.8 : 2.3), raya: x === '999' ? null : RAYA[ranura(x)]})).filter((s) => s.p.some((q) => q.v));
+  } else if (g.par) {
     S = [mk(base, g.par, base.length ? base[0].nombre : '', C[0], 2.4)];
     if (b !== '999' && base.length) S.unshift(mk((serie('999', true) || []).filter((r) => r.fecha >= base[0].fecha), g.par, 'Sistema bancario', 'var(--cds-chart-muted)', 1.8));
   } else S = g.s.map(([k, n], i) => mk(base, k, n, g.gris === i ? 'var(--cds-chart-muted)' : g.negra === i ? 'var(--color-fg)' : C[(g.col?.[i] ?? i) % C.length], 2.2));
   const vals = S.flatMap((s) => s.p.map((q) => q.v)).filter((v) => v != null);
-  if (!vals.length || vals.every((v) => v === 0)) { vacio(el, 'Esta institución no tiene datos para este gráfico.'); return; }
+  if (!vals.length || vals.every((v) => v === 0)) { vacio(el, cmp ? 'Estos bancos no tienen datos para esta cartera.' : 'Esta institución no tiene datos para este gráfico.'); return; }
   const W = el.clientWidth, H = 250, m = {l: 44, r: 10, t: 12, b: 24};
   el.replaceChildren();
   const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
-    .attr('aria-label', el.closest('.mb-card')?.querySelector('h3')?.textContent + ', ' + S.map((s) => { const q = s.p.filter((z) => z.v != null).at(-1); return s.n + ' ' + (q ? N(q.v, d) + g.u : 'sin dato'); }).join(', '));
+    .attr('aria-label', (cmp ? cmp.t : el.closest('.mb-card')?.querySelector('h3')?.textContent) + ', ' + S.map((s) => { const q = s.p.filter((z) => z.v != null).at(-1); return s.n + ' ' + (q ? N(q.v, d) + g.u : 'sin dato'); }).join(', '));
   const x = d3.scaleUtc(d3.extent(base, (r) => fecha(r.fecha)), [m.l, W - m.r]);
   let lo = d3.min(vals), hi = d3.max(vals);
   if (g.apila) { lo = 0; hi = d3.max(base, (_, i) => d3.sum(S, (s) => s.p[i].v || 0)); }
@@ -134,13 +213,14 @@ dash.draw('g', (el) => {
       svg.append('rect').attr('x', x(q.x) - bw / 2).attr('width', bw).attr('y', y(Math.max(a, z))).attr('height', Math.abs(y(a) - y(z))).style('fill', s.c); }); });
   }
   if (prom != null) svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(prom)).attr('y2', y(prom)).style('stroke', C[0]).style('stroke-dasharray', '6 4').style('opacity', .7);
-  if (!g.apila) (g.barras ? S.slice(nb) : S).forEach((s) => svg.append('path').attr('d', d3.line().defined((q) => q.v != null).x((q) => x(q.x)).y((q) => y(q.v))(s.p)).style('fill', 'none').style('stroke', s.c).style('stroke-width', s.w).style('stroke-linejoin', 'round'));
+  if (!g.apila) (g.barras ? S.slice(nb) : S).forEach((s) => svg.append('path').attr('d', d3.line().defined((q) => q.v != null).x((q) => x(q.x)).y((q) => y(q.v))(s.p)).style('fill', 'none').style('stroke', s.c).style('stroke-width', s.w).style('stroke-dasharray', s.raya || null).style('stroke-linejoin', 'round'));
   const guia = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)').style('display', 'none'), t = tip(el);
   svg.append('rect').attr('x', m.l).attr('y', 0).attr('width', Math.max(0, W - m.l - m.r)).attr('height', H).style('fill', 'transparent')
     .on('pointermove pointerdown', (ev) => {
       const [px] = d3.pointer(ev, svg.node()), i = d3.bisector((r) => fecha(r.fecha)).center(base, x.invert(px)), f = base[i].fecha;
       guia.style('display', null).attr('x1', x(fecha(f))).attr('x2', x(fecha(f)));
-      const it = S.map((s) => ({n: s.n, c: s.c, v: s.p.find((q) => q.f === f)?.v})).filter((z) => z.v != null).map((z) => ({...z, v: N(z.v, d) + g.u}));
+      const it = S.map((s) => ({n: s.n, c: s.c, v: s.p.find((q) => q.f === f)?.v})).filter((z) => z.v != null).map((z) => ({...z, o: z.v, v: N(z.v, d) + g.u}));
+      if (cmp) it.sort((p, q) => q.o - p.o);
       if (g.apila) it.push({n: 'Total', v: N(d3.sum(S, (s) => s.p[i].v || 0), d) + g.u});
       if (prom != null) it.push({n: 'Promedio propio desde 2010', v: N(prom) + '%'});
       lineasTip(t, mesTxt(f), it); ubica(t, el, x(fecha(f)), 8);
@@ -162,9 +242,9 @@ dash.draw('cuota', (el) => {
   const g = svg.selectAll('g').data(top).join('g').attr('transform', (_, i) => `translate(0,${i * h})`).style('cursor', 'pointer');
   const lab = g.append('text').attr('y', h / 2).attr('dy', '.32em').text((r) => r.nombre); const L = d3.max(lab.nodes(), (n) => n.getComputedTextLength()) + 10;
   const x = d3.scaleLinear([0, d3.max(top, (r) => r.cuota)], [0, Math.max(20, W - L - 48)]);
-  g.append('rect').attr('x', L).attr('y', h * .16).attr('height', h * .68).attr('width', (r) => Math.max(1, x(r.cuota))).attr('rx', 2).style('fill', (r) => b === '999' || r.banco === b ? C[0] : 'var(--cds-chart-muted)');
+  g.append('rect').attr('x', L).attr('y', h * .16).attr('height', h * .68).attr('width', (r) => Math.max(1, x(r.cuota))).attr('rx', 2).style('fill', (r) => compara() ? (lista().includes(r.banco) ? tono(r.banco) : 'var(--cds-chart-muted)') : b === '999' || r.banco === b ? C[0] : 'var(--cds-chart-muted)');
   g.append('text').attr('x', (r) => L + x(r.cuota) + 6).attr('y', h / 2).attr('dy', '.32em').text((r) => N(r.cuota) + '%');
-  g.append('rect').attr('width', W).attr('height', h).style('fill', 'transparent').on('click', (_, r) => dash.setParams({banco: r.banco === b ? '999' : r.banco}))
+  g.append('rect').attr('width', W).attr('height', h).style('fill', 'transparent').on('click', (_, r) => toca(r.banco))
     .on('pointermove', (ev, r) => { const [px, py] = d3.pointer(ev, el); lineasTip(t, r.nombre, [{n: 'Colocaciones', v: plata(r.coloc)}, {n: 'Crecimiento 12 m', v: N(r.g_coloc) + '%'}]); ubica(t, el, px, Math.min(py, 310)); }).on('pointerleave', () => t.style('display', 'none'));
 });
 dash.draw('mapa', (el) => {
@@ -179,8 +259,8 @@ dash.draw('mapa', (el) => {
   svg.append('text').attr('x', 0).attr('y', 10).text('↑ ROE, %');
   const t = tip(el), puestos = [];
   D.forEach((r) => { const cx = x(r.mora), cy = y(r.roe), R = rr(r.coloc);
-    svg.append('circle').attr('cx', cx).attr('cy', cy).attr('r', R).style('fill', b === '999' || r.banco === b ? C[0] : 'var(--cds-chart-muted)').style('fill-opacity', .55).style('stroke', 'var(--color-panel)').style('stroke-width', 1.5).style('cursor', 'pointer')
-      .on('click', () => dash.setParams({banco: r.banco === b ? '999' : r.banco}))
+    svg.append('circle').attr('cx', cx).attr('cy', cy).attr('r', R).style('fill', compara() ? (lista().includes(r.banco) ? tono(r.banco) : 'var(--cds-chart-muted)') : b === '999' || r.banco === b ? C[0] : 'var(--cds-chart-muted)').style('fill-opacity', .55).style('stroke', 'var(--color-panel)').style('stroke-width', 1.5).style('cursor', 'pointer')
+      .on('click', () => toca(r.banco))
       .on('pointermove', () => { lineasTip(t, r.nombre, [{n: 'ROE', v: N(r.roe) + '%'}, {n: 'Mora', v: N(r.mora, 2) + '%'}, {n: 'Colocaciones', v: plata(r.coloc)}]); ubica(t, el, cx + R, cy - 20); }).on('pointerleave', () => t.style('display', 'none'));
     puestos.push({x0: cx - R * .7, x1: cx + R * .7, y0: cy - R * .7, y1: cy + R * .7, circ: r.banco}); });
   D.forEach((r) => { const cx = x(r.mora), cy = y(r.roe), R = rr(r.coloc), tx = svg.append('text').text(r.nombre).style('pointer-events', 'none').style('fill', 'var(--color-fg)'), w = tx.node().getComputedTextLength();
@@ -195,8 +275,8 @@ dash.draw('tabla', (el) => {
   const u = dash.data('ultimo'); if (u.status !== 'ok' || !u.data) { el.replaceChildren(); return; }
   const {k, s} = orden, cols = ['nombre', 'coloc', 'cuota', 'g_coloc', 'util12', 'roe', 'efic', 'mora', 'prov', 'apal'];
   const rows = [...u.data].sort((a, b) => a[k] == null ? 1 : b[k] == null ? -1 : k === 'nombre' ? s * a[k].localeCompare(b[k], 'es') : s * (a[k] - b[k]));
-  el.replaceChildren(...rows.map((r) => { const tr = document.createElement('tr'); tr.dataset.key = r.nombre; tr.tabIndex = 0; if (r.banco === elegido()) tr.className = 'on';
-    const ir = () => dash.setParams({banco: r.banco === elegido() ? '999' : r.banco}); tr.onclick = ir; tr.onkeydown = (e) => { if (e.key === 'Enter') ir(); };
+  el.replaceChildren(...rows.map((r) => { const tr = document.createElement('tr'); tr.dataset.key = r.nombre; tr.tabIndex = 0; if (lista().includes(r.banco)) tr.className = 'on';
+    const ir = () => toca(r.banco); tr.onclick = ir; tr.onkeydown = (e) => { if (e.key === 'Enter') ir(); };
     cols.forEach((c) => { const td = document.createElement('td'); td.textContent = c === 'nombre' ? r[c] : N(r[c], DEC[c] ?? 1); tr.append(td); }); return tr; }));
 });
 document.querySelectorAll('#tabla-bancos th').forEach((th) => th.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {

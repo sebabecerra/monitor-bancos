@@ -41,7 +41,7 @@ La descarga necesita una clave gratuita de la [API de la CMF](https://api.cmfchi
 ## Cómo agregar un gráfico
 
 1. Agrega la columna en `codigo/monitor.py` y vuelve a correrlo.
-2. Define el gráfico en el objeto `G` de `web/monitor.js`.
+2. Define el gráfico en el objeto `G` de `web/monitor.js`, y en `CMP` lo que muestra al comparar bancos.
 3. Copia una tarjeta en `index.html` y cambia su `data-g` por el nombre del gráfico.
 
 Para verlo en tu computador: `python -m http.server` y abre http://localhost:8000.

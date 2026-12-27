@@ -1,7 +1,7 @@
 /* Base mínima del monitor: guarda el filtro, carga los datos y vuelve a dibujar cada parte marcada con data-draw. */
 window.dash = (() => {
   const q = new URLSearchParams(location.search), anios = parseInt(q.get('desde') ?? '5', 10);
-  const P = {banco: /^\d{3}$/.test(q.get('banco') || '') ? q.get('banco') : '999', anios: [0, 3, 5, 2008].includes(anios) ? anios : 5};
+  const P = {banco: /^\d{3}(,\d{3}){0,3}$/.test(q.get('banco') || '') ? q.get('banco') : '999', anios: [0, 3, 5, 2008].includes(anios) ? anios : 5};
   const datos = {panel: {status: 'loading'}}, calculos = {}, memoria = {}, dibujos = {}, avisos = [];
   const data = (id) => {
     const c = calculos[id]; if (!c) return datos[id];
@@ -18,7 +18,7 @@ window.dash = (() => {
     setParams: (o) => { Object.assign(P, o); history.replaceState(null, '', `?banco=${P.banco}&desde=${P.anios}`); todo(); },
     iniciar: async (url) => {
       todo();
-      try { const r = await fetch(url, {cache: 'no-cache'}); if (!r.ok) throw new Error(r.status); datos.panel = {status: 'ok', data: (await r.json()).rows}; if (!datos.panel.data.some((f) => f.banco === P.banco)) P.banco = '999'; }
+      try { const r = await fetch(url, {cache: 'no-cache'}); if (!r.ok) throw new Error(r.status); datos.panel = {status: 'ok', data: (await r.json()).rows}; const hay = new Set(datos.panel.data.map((f) => f.banco)), l = [...new Set(P.banco.split(','))].filter((x) => hay.has(x)); P.banco = (l.length > 1 ? l.filter((x) => x !== '999') : l).join(',') || '999'; }
       catch (e) { console.error(e); datos.panel = {status: 'error'}; }
       (document.fonts?.ready || Promise.resolve()).then(todo);
     }
