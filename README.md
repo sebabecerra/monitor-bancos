@@ -54,8 +54,8 @@ Para verlo en tu computador: `python -m http.server` y abre http://localhost:800
 
 El detalle de cada cálculo está al final de la página, en "Cómo se calcula".
 
-## Licencia de terceros
+## Licencias de terceros
 
-[D3](https://d3js.org/) (ISC). Su texto está en `web/`.
+[D3](https://d3js.org/) (ISC) y la tipografía Source Serif 4 (SIL OFL). Sus textos están en `web/`.
 
 Autor: [Sebastián Becerra](https://sebabecerra.github.io/)
