@@ -53,8 +53,8 @@ Para verlo en tu computador: `python -m http.server` y abre http://localhost:800
 
 El detalle de cada cálculo está al final de la página, en "Cómo se calcula".
 
-## Licencias de terceros
+## Licencia de terceros
 
-[D3](https://d3js.org/) (ISC) y la tipografía Space Grotesk (SIL OFL). Sus textos están en `web/`.
+[D3](https://d3js.org/) (ISC). Su texto está en `web/`.
 
 Autor: [Sebastián Becerra](https://sebabecerra.github.io/)

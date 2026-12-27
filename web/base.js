@@ -13,7 +13,7 @@ window.dash = (() => {
   let ancho = innerWidth, espera;
   addEventListener('resize', () => { if (innerWidth === ancho) return; ancho = innerWidth; clearTimeout(espera); espera = setTimeout(todo, 120); });
   return {
-    colors: ['#ffb000', '#4ea3e8', '#3fbf8f', '#a98bf0', '#ec6fa3', '#8fdbe6'], data, params: () => P,
+    colors: ['#4d8ae6', '#d76e38', '#4ba58a', '#c89132', '#d1588a', '#4ea93c'], data, params: () => P,
     calc: (id, o) => { calculos[id] = o; }, onData: (f) => avisos.push(f), draw: (k, f) => f ? dibujos[k] = f : dibuja(k),
     setParams: (o) => { Object.assign(P, o); history.replaceState(null, '', `?banco=${P.banco}&desde=${P.anios}`); todo(); },
     iniciar: async (url) => {
