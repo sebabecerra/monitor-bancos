@@ -24,3 +24,9 @@ window.dash = (() => {
     }
   };
 })();
+
+/* "Volver" lleva a la versión de la página principal desde la que se llegó: inglés (/) o español (/es/). */
+try {
+  const r = new URL(document.referrer);
+  if (r.origin === location.origin && ['/', '/index.html'].includes(r.pathname)) document.getElementById('volver').href = '/#projects';
+} catch { /* se llegó directo: queda la versión en español */ }
