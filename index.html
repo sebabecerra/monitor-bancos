@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor del sector bancario chileno | Sebastián Becerra</title>
+<meta name="description" content="Monitor interactivo de los bancos en Chile con datos mensuales de la CMF desde 1998: colocaciones, mora, provisiones, rentabilidad, márgenes y financiamiento.">
+<meta name="author" content="Sebastián Becerra">
+<meta property="og:title" content="Monitor del sector bancario chileno"><meta property="og:type" content="website"><meta property="og:url" content="https://sebabecerra.github.io/monitor-bancos/"><meta property="og:description" content="Monitor interactivo de los bancos en Chile con datos mensuales de la CMF desde 1998: colocaciones, mora, provisiones, rentabilidad, márgenes y financiamiento."><meta property="og:image" content="https://sebabecerra.github.io/img/bancos.jpg">
+<link rel="canonical" href="https://sebabecerra.github.io/monitor-bancos/">
+<meta name="theme-color" content="#050608">
+<link rel="icon" href="web/favicon.png" type="image/png">
+<link rel="stylesheet" href="web/estilo.css">
+</head>
+<body>
+<header class="barra"><div class="hoja"><a href="https://sebabecerra.github.io/es/"><img src="web/logo.png" width="73" height="40" alt="SB, Sebastián Becerra"></a><nav aria-label="Enlaces"><a href="https://sebabecerra.github.io/es/#projects">Proyectos</a><a href="https://github.com/sebabecerra/monitor-bancos">Código</a></nav></div></header>
+<main class="hoja">
+<noscript><p>Este monitor necesita JavaScript para mostrar los gráficos.</p></noscript>
+<div class="mb">
+  <header class="mb-top">
+    <div>
+      <h1 id="titulo">Monitor del sector bancario chileno</h1>
+      <p class="mb-lead" id="resumen"><b data-draw="nombre">—</b>, <span data-draw="mes">—</span>: colocaciones por <b data-draw="val" data-k="coloc" data-source="foco" data-field="coloc" data-row="0">—</b>, con una variación nominal de <b data-draw="dif" data-k="g_coloc" data-source="foco" data-field="g_coloc" data-row="0">—</b> en 12 meses. La mora de 90 días o más es de <b data-draw="val" data-k="mora" data-source="foco" data-field="mora" data-row="0">—</b> y la rentabilidad sobre patrimonio, de <b data-draw="val" data-k="roe" data-source="foco" data-field="roe" data-row="0">—</b>.</p>
+    </div>
+    <div class="mb-ctl" id="filtros">
+      <select class="dash-select" data-draw="banco" aria-label="Institución" data-source="panel"></select>
+      <div class="mb-seg" role="group" aria-label="Período de los gráficos">
+        <button type="button" data-anios="3" aria-pressed="false">3 años</button>
+        <button type="button" data-anios="5" aria-pressed="true">5 años</button>
+        <button type="button" data-anios="2008" aria-pressed="false">Desde 2008</button>
+        <button type="button" data-anios="0" aria-pressed="false">Desde 1998</button>
+      </div>
+    </div>
+  </header>
+  <p class="mb-note" id="nota-bice" hidden>El crecimiento de BICE incluye a Banco Security, que reportó por última vez en octubre de 2025. No es crecimiento propio.</p>
+
+  <section class="mb-kpis" id="indicadores">
+    <div class="mb-card mb-kpi" id="kpi-coloc" data-embeddable><h3>Colocaciones</h3><div class="v" data-draw="val" data-k="coloc" data-source="foco" data-field="coloc" data-row="0">—</div><div class="d"><span data-draw="dif" data-k="g_coloc" data-source="foco" data-field="g_coloc" data-row="0">—</span> en 12 meses, nominal</div><div class="mb-spark" data-draw="spark" data-k="coloc" data-source="panel"></div></div>
+    <div class="mb-card mb-kpi" id="kpi-activos" data-embeddable><h3>Activos</h3><div class="v" data-draw="val" data-k="activos" data-source="foco" data-field="activos" data-row="0">—</div><div class="d"><span data-draw="dif" data-k="g_activos" data-source="foco" data-field="g_activos" data-row="0">—</span> en 12 meses, nominal</div><div class="mb-spark" data-draw="spark" data-k="activos" data-source="panel"></div></div>
+    <div class="mb-card mb-kpi" id="kpi-utilidad" data-embeddable><h3>Utilidad, 12 meses</h3><div class="v" data-draw="val" data-k="util12" data-source="foco" data-field="util12" data-row="0">—</div><div class="d"><span data-draw="dif" data-k="g_util12" data-source="foco" data-field="g_util12" data-row="0">—</span> frente a los 12 meses previos</div><div class="mb-spark" data-draw="spark" data-k="util12" data-source="panel"></div></div>
+    <div class="mb-card mb-kpi" id="kpi-roe" data-embeddable><h3>ROE</h3><div class="v" data-draw="val" data-k="roe" data-source="foco" data-field="roe" data-row="0">—</div><div class="d"><span data-draw="dif" data-k="d_roe" data-source="foco" data-field="d_roe" data-row="0">—</span> en 12 meses. Utilidad sobre patrimonio promedio</div><div class="mb-spark" data-draw="spark" data-k="roe" data-source="panel"></div></div>
+    <div class="mb-card mb-kpi" id="kpi-mora" data-embeddable><h3>Mora de 90 días o más</h3><div class="v" data-draw="val" data-k="mora" data-source="foco" data-field="mora" data-row="0">—</div><div class="d"><span data-draw="dif" data-k="d_mora" data-source="foco" data-field="d_mora" data-row="0">—</span> en 12 meses. Sobre colocaciones</div><div class="mb-spark" data-draw="spark" data-k="mora" data-source="panel"></div></div>
+    <div class="mb-card mb-kpi" id="kpi-eficiencia" data-embeddable><h3>Eficiencia</h3><div class="v" data-draw="val" data-k="efic" data-source="foco" data-field="efic" data-row="0">—</div><div class="d"><span data-draw="dif" data-k="d_efic" data-source="foco" data-field="d_efic" data-row="0">—</span> en 12 meses. Gasto por cada 100 de ingreso; menos es mejor</div><div class="mb-spark" data-draw="spark" data-k="efic" data-source="panel"></div></div>
+  </section>
+
+  <section class="mb-grid" id="evolucion">
+    <div class="mb-card" id="g-cartera" data-source="panel" data-embeddable><h3>Colocaciones por cartera</h3><p class="mb-sub">Billones de pesos nominales</p><div class="mb-leg"><span><i class="c0"></i>Comercial</span><span><i class="c1"></i>Vivienda</span><span><i class="c2"></i>Consumo</span></div><div class="mb-box dash-skeleton" data-draw="g" data-g="cartera"></div></div>
+    <div class="mb-card" id="g-crec" data-source="panel" data-embeddable><h3>Crecimiento por cartera</h3><p class="mb-sub">Variación nominal en 12 meses, %. El gráfico se corta en ±60%</p><div class="mb-leg"><span><i class="c0"></i>Comercial</span><span><i class="c1"></i>Vivienda</span><span><i class="c2"></i>Consumo</span></div><div class="mb-box dash-skeleton" data-draw="g" data-g="crec"></div></div>
+    <div class="mb-card" id="g-comex" data-source="panel" data-embeddable><h3>Qué empuja el crédito comercial</h3><p class="mb-sub">Aporte al crecimiento nominal en 12 meses, puntos porcentuales. Se corta en ±60</p><div class="mb-leg"><span><i class="c0"></i>Comercio exterior</span><span><i class="c1"></i>Resto comercial</span><span><i class="cl"></i>Crecimiento total</span></div><div class="mb-box dash-skeleton" data-draw="g" data-g="comex"></div></div>
+    <div class="mb-card" id="g-mora" data-source="panel" data-embeddable><h3>Mora de 90 días o más por cartera</h3><p class="mb-sub">% de cada cartera, banco con filiales. Desde enero de 2019; la CMF no lo publicó en abril ni mayo de ese año</p><div class="mb-leg"><span><i class="c0"></i>Comercial</span><span><i class="c1"></i>Vivienda</span><span><i class="c2"></i>Consumo</span></div><div class="mb-box dash-skeleton" data-draw="g" data-g="mora"></div></div>
+    <div class="mb-card" id="g-prov" data-source="panel" data-embeddable><h3>Provisiones por cartera</h3><p class="mb-sub">Pérdida que el banco espera, % de cada cartera</p><div class="mb-leg"><span><i class="c0"></i>Comercial</span><span><i class="c1"></i>Vivienda</span><span><i class="c2"></i>Consumo</span></div><div class="mb-box dash-skeleton" data-draw="g" data-g="prov"></div></div>
+    <div class="mb-card" id="g-adicionales" data-source="panel" data-embeddable><h3>Provisiones adicionales</h3><p class="mb-sub">Colchón voluntario para tiempos malos, % de cada cartera. Va aparte de las otras. Desde 2011</p><div class="mb-leg"><span><i class="c0"></i>Comercial</span><span><i class="c1"></i>Vivienda</span><span><i class="c2"></i>Consumo</span><span><i class="cl"></i>Total</span></div><div class="mb-box dash-skeleton" data-draw="g" data-g="adicionales"></div></div>
+    <div class="mb-card" id="g-gprov" data-source="panel" data-embeddable><h3>Gasto por riesgo de crédito</h3><p class="mb-sub">Gasto neto de 12 meses, % de las colocaciones promedio</p><div class="mb-leg" data-draw="leg"></div><div class="mb-box dash-skeleton" data-draw="g" data-g="gprov"></div></div>
+    <div class="mb-card" id="g-cob" data-source="panel" data-embeddable><h3>Provisiones sobre mora</h3><p class="mb-sub">Cuánto cubren las provisiones de cada cartera, % de su mora de 90 días o más. Desde 2019. Vivienda es baja porque la casa respalda el crédito</p><div class="mb-leg"><span><i class="c0"></i>Comercial</span><span><i class="c1"></i>Vivienda</span><span><i class="c2"></i>Consumo</span></div><div class="mb-box dash-skeleton" data-draw="g" data-g="cob"></div></div>
+    <div class="mb-card" id="g-tarjetas" data-source="panel" data-embeddable><h3>Qué empuja el crédito de consumo</h3><p class="mb-sub">Aporte al crecimiento nominal en 12 meses, puntos porcentuales. Desde 2009. Se corta en ±60</p><div class="mb-leg"><span><i class="c0"></i>Créditos en cuotas</span><span><i class="c1"></i>Tarjetas de crédito</span><span><i class="c2"></i>Líneas y otros</span><span><i class="cl"></i>Crecimiento total</span></div><div class="mb-box dash-skeleton" data-draw="g" data-g="tarjetas"></div></div>
+    <div class="mb-card" id="g-larga" data-source="panel" data-embeddable><h3>Créditos impagos</h3><p class="mb-sub">% de las colocaciones. Son tres medidas que no se pueden unir: hasta 2008 se contaba solo la parte vencida del crédito y no el crédito completo</p><div class="mb-leg"><span><i class="c1"></i>Vencidos, hasta 2008</span><span><i class="cm"></i>Mora 90+, banco solo</span><span><i class="c0"></i>Mora 90+, con filiales</span></div><div class="mb-box dash-skeleton" data-draw="g" data-g="larga"></div></div>
+    <div class="mb-card" id="g-utilidad" data-source="panel" data-embeddable><h3>Qué explica la utilidad</h3><p class="mb-sub">Resultado de 12 meses, % de los activos promedio. Sobre cero suma y bajo cero resta. Desde diciembre de 2008</p><div class="mb-leg"><span><i class="c0"></i>Intereses y reajustes</span><span><i class="c1"></i>Comisiones</span><span><i class="c2"></i>Financiero y otros</span><span><i class="c3"></i>Gastos operacionales</span><span><i class="c4"></i>Provisiones</span><span><i class="c5"></i>Impuestos</span><span><i class="cl"></i>ROA</span></div><div class="mb-box dash-skeleton" data-draw="g" data-g="utilidad"></div></div>
+    <div class="mb-card" id="g-cambio" data-source="panel" data-embeddable><h3>Por qué cambió la utilidad</h3><p class="mb-sub">Cambio frente a un año antes, miles de millones de pesos. Sobre cero ayudó y bajo cero restó. Desde diciembre de 2009</p><div class="mb-leg"><span><i class="c0"></i>Ingresos</span><span><i class="c3"></i>Gastos operacionales</span><span><i class="c5"></i>Deterioros</span><span><i class="c4"></i>Provisiones por clientes</span><span><i class="c1"></i>Provisiones adicionales</span><span><i class="c2"></i>Impuestos y otros</span><span><i class="cl"></i>Cambio de la utilidad</span></div><div class="mb-box dash-skeleton" data-draw="g" data-g="cambio"></div></div>
+    <div class="mb-card" id="g-roe" data-source="panel" data-embeddable><h3>Rentabilidad sobre patrimonio</h3><p class="mb-sub">ROE de 12 meses, %. La línea horizontal es el promedio propio desde 2010</p><div class="mb-leg" data-draw="leg"></div><div class="mb-box dash-skeleton" data-draw="g" data-g="roe"></div></div>
+    <div class="mb-card" id="g-margen" data-source="panel" data-embeddable><h3>Margen de intereses</h3><p class="mb-sub">Intereses y reajustes de 12 meses, % de los activos promedio</p><div class="mb-leg"><span><i class="c0"></i>Ganados</span><span><i class="c1"></i>Pagados</span><span><i class="c2"></i>Margen</span></div><div class="mb-box dash-skeleton" data-draw="g" data-g="margen"></div></div>
+    <div class="mb-card" id="g-fondeo" data-source="panel" data-embeddable><h3>De dónde viene el financiamiento</h3><p class="mb-sub">Billones de pesos nominales</p><div class="mb-leg"><span><i class="c0"></i>Depósitos a la vista</span><span><i class="c1"></i>Depósitos a plazo</span><span><i class="c2"></i>Bonos y otros títulos emitidos</span></div><div class="mb-box dash-skeleton" data-draw="g" data-g="fondeo"></div></div>
+    <div class="mb-card" id="g-apal" data-source="panel" data-embeddable><h3>Patrimonio sobre activos</h3><p class="mb-sub">Razón contable, %. No es el indicador de Basilea</p><div class="mb-leg" data-draw="leg"></div><div class="mb-box dash-skeleton" data-draw="g" data-g="apal"></div></div>
+  </section>
+
+  <section class="mb-grid" id="comparacion">
+    <div class="mb-card" id="g-cuota" data-source="ultimo" data-embeddable><h3>Participación de mercado</h3><p class="mb-sub">% de las colocaciones del sistema, último mes. Toca un banco para verlo arriba</p><div class="mb-box tall dash-skeleton" data-draw="cuota"></div></div>
+    <div class="mb-card" id="g-mapa" data-source="ultimo" data-embeddable><h3>Rentabilidad y mora</h3><p class="mb-sub">Bancos con al menos 1% del mercado. El tamaño del círculo es el de sus colocaciones</p><div class="mb-box tall dash-skeleton" data-draw="mapa"></div></div>
+  </section>
+
+  <section class="mb-card" id="tabla-bancos">
+    <h2>Comparación entre bancos</h2>
+    <p class="mb-sub">Último mes. Toca un encabezado para ordenar y una fila para ver ese banco arriba. Un guion indica que no hay dato comparable.</p>
+    <div class="mb-wrap"><table data-source="ultimo" data-row-key="nombre">
+      <thead><tr>
+        <th data-field="nombre" scope="col"><button type="button">Banco</button></th>
+        <th data-field="coloc" scope="col" aria-sort="descending"><button type="button">Colocaciones, millones $</button></th>
+        <th data-field="cuota" scope="col"><button type="button">Mercado, %</button></th>
+        <th data-field="g_coloc" scope="col"><button type="button">Crecimiento, %</button></th>
+        <th data-field="util12" scope="col"><button type="button">Utilidad 12 m, millones $</button></th>
+        <th data-field="roe" scope="col"><button type="button">ROE, %</button></th>
+        <th data-field="efic" scope="col"><button type="button">Eficiencia, %</button></th>
+        <th data-field="mora" scope="col"><button type="button">Mora 90+, %</button></th>
+        <th data-field="prov" scope="col"><button type="button">Provisiones, %</button></th>
+        <th data-field="apal" scope="col"><button type="button">Patrimonio / activos, %</button></th>
+      </tr></thead>
+      <tbody data-draw="tabla"></tbody></table></div>
+  </section>
+
+  <details id="metodo"><summary>Cómo se calcula y qué cuidar al leerlo</summary><ul>
+    <li>Fuente: Comisión para el Mercado Financiero (CMF), estados financieros mensuales de bancos. Todos los montos son nominales, sin descontar inflación.</li>
+    <li>En enero de 2008 y enero de 2022 cambió el plan de cuentas. Las líneas verticales punteadas marcan esos puntos: las series se empalmaron con la cuenta equivalente y pueden tener saltos.</li>
+    <li>De 1998 a 2007 la CMF no entrega totales. Se armaron sumando las cuentas de cada concepto. En el total del sistema, activos menos pasivos y patrimonio da la utilidad del año. Los activos y el patrimonio saltan más en 2008 que las colocaciones.</li>
+    <li>En 2004 no se muestra el crecimiento comercial ni de consumo, porque ese año las cuentas corrientes se repartieron entre ambas carteras. Tampoco el crecimiento de activos de 2008.</li>
+    <li>Provisiones adicionales: hasta 2010 la CMF las registraba en otros gastos operacionales y desde 2011 en provisiones. En “Por qué cambió la utilidad” van siempre aparte. En 2022 cambiaron las cuentas de ingresos y gastos, así que ese año las comparaciones son aproximadas.</li>
+    <li>Utilidad de 12 meses: suma móvil del resultado consolidado. ROE: esa utilidad sobre el patrimonio promedio de 13 cierres de mes. El margen de intereses se calcula igual, sobre los activos.</li>
+    <li>Eficiencia: gastos operacionales sobre ingresos operacionales de 12 meses. Se calcula desde diciembre de 2008; en 2022 cambian las cuentas que la componen.</li>
+    <li>Mora: créditos con 90 días o más de atraso sobre colocaciones a costo amortizado, del banco con sus filiales, igual que el índice que informa la CMF. El banco solo parte en 2009 y queda algo más bajo, porque cuenta la mora sin filiales sobre colocaciones con filiales. Provisiones: sobre colocaciones totales, sin provisiones adicionales. Gasto por riesgo: provisiones y castigos del período, menos lo recuperado.</li>
+    <li>El crecimiento de un banco incluye fusiones. BICE incorpora a Security desde noviembre de 2025, Itaú a CorpBanca desde abril de 2016 y Scotiabank a BBVA desde septiembre de 2018.</li>
+    <li>La selección de gráficos sigue, en parte, el capítulo de oferentes de crédito de los Informes de Estabilidad Financiera del Banco Central de 2022 a 2026. Aquí el crecimiento es nominal y ellos usan variación real, así que las cifras no son iguales.</li>
+  </ul></details>
+</div>
+</main>
+<footer class="pie"><div class="hoja"><p>Elaborado por <a href="https://sebabecerra.github.io/es/">Sebastián Becerra</a> con datos públicos de la <a href="https://www.cmfchile.cl/">Comisión para el Mercado Financiero (CMF)</a>. No es una publicación oficial de la CMF.</p><p><a href="datos/panel_bancos.json" download>Descargar los datos</a></p></div></footer>
+<script src="web/d3.min.js"></script>
+<script src="web/base.js"></script>
+<script src="web/monitor.js"></script>
+</body>
+</html>

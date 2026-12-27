@@ -1,0 +1,208 @@
+/* Gráficos, indicadores y tabla. Cada gráfico se define en G y se ubica en index.html con data-g. */
+(() => {
+const nf = (d) => new Intl.NumberFormat('es-CL', {minimumFractionDigits: d, maximumFractionDigits: d});
+const N = (v, d = 1) => v == null ? '—' : nf(d).format(v).replace(/^-(?=[0,]+$)/, '').replace('-', '−');
+const plata = (v) => v == null ? '—' : Math.abs(v) >= 1e6 ? '$' + N(v / 1e6, Math.abs(v) >= 1e8 ? 0 : 1) + ' billones' : '$' + N(v / 1e3, Math.abs(v) >= 1e4 ? 0 : 1) + ' mil mill.';
+const MES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const mesTxt = (f) => MES[+f.slice(5) - 1] + ' de ' + f.slice(0, 4);
+const fecha = (f) => new Date(Date.UTC(+f.slice(0, 4), +f.slice(5) - 1, 1));
+const PLATA = new Set(['coloc', 'activos', 'util12']);
+const C = dash.colors;
+document.querySelectorAll('.mb-leg i').forEach((i) => { i.style.background = i.className === 'cl' ? 'var(--color-fg)' : i.className === 'cm' ? 'var(--cds-chart-muted)' : C[+i.className.slice(1) % C.length]; });
+
+dash.calc('foco', {inputs: ['panel'], title: 'Último mes de la institución elegida', description: 'La fila más reciente de la institución que muestra el filtro.',
+  fn: (panel) => { const u = panel.reduce((a, r) => r.fecha > a ? r.fecha : a, ''); const b = dash.params().banco || '999'; return panel.filter((r) => r.fecha === u && r.banco === b); }});
+dash.calc('ultimo', {inputs: ['panel'], title: 'Todos los bancos, último mes', description: 'Las filas del mes más reciente, sin el total del sistema.',
+  fn: (panel) => { const u = panel.reduce((a, r) => r.fecha > a ? r.fecha : a, ''); return panel.filter((r) => r.fecha === u && r.banco !== '999').sort((a, b) => b.coloc - a.coloc); }});
+
+const elegido = () => dash.params().banco || '999';
+const fila = () => { const f = dash.data('foco'); return f.status === 'ok' && f.data ? f.data[0] : null; };
+dash.draw('nombre', (el) => { const r = fila(); el.textContent = r ? r.nombre : '—'; });
+dash.draw('mes', (el) => { const r = fila(); el.textContent = r ? mesTxt(r.fecha) : '—'; });
+dash.draw('val', (el) => { const r = fila(), k = el.dataset.k; el.textContent = !r || r[k] == null ? '—' : PLATA.has(k) ? plata(r[k]) : N(r[k], k === 'mora' ? 2 : 1) + '%'; });
+const BUENO = {g_coloc: 0, g_activos: 0, g_util12: 1, d_roe: 1, d_mora: -1, d_efic: -1};
+dash.draw('dif', (el) => {
+  const r = fila(), k = el.dataset.k, v = r ? r[k] : null;
+  el.textContent = v == null ? '—' : (v > 0 ? '+' : '') + N(v, k === 'd_mora' ? 2 : 1) + (k[0] === 'd' ? ' pp' : '%');
+  const s = v == null ? 0 : Math.sign(v) * BUENO[k];
+  el.style.color = s > 0 ? 'var(--color-ok)' : s < 0 ? 'var(--color-bad)' : '';
+});
+
+dash.draw('banco', (sel) => {
+  const u = dash.data('ultimo');
+  sel.replaceChildren(new Option('Sistema bancario', '999'), ...(u.status === 'ok' && u.data ? u.data : []).map((r) => new Option(r.nombre, r.banco)));
+  sel.value = elegido();
+  sel.onchange = () => dash.setParams({banco: sel.value});
+});
+document.querySelectorAll('.mb-seg button').forEach((b) => b.addEventListener('click', () => dash.setParams({anios: +b.dataset.anios})));
+dash.onData(() => {
+  const a = dash.params().anios ?? 5;
+  document.querySelectorAll('.mb-seg button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.anios === a)));
+  document.querySelectorAll('#nota-bice').forEach((p) => { p.hidden = elegido() !== '028'; });
+});
+
+function serie(banco, todo) {
+  const p = dash.data('panel');
+  if (p.status !== 'ok') return null;
+  const r = p.data.filter((d) => d.banco === banco).sort((a, b) => a.fecha < b.fecha ? -1 : 1);
+  const a = dash.params().anios ?? 5;
+  if (!a || todo) return r;
+  return a > 1900 ? r.filter((d) => d.fecha >= a + '-01') : r.slice(-(a * 12 + 1));
+}
+function vacio(el, txt) { const p = document.createElement('p'); p.className = 'mb-sub'; p.textContent = txt; el.replaceChildren(p); }
+function listo(el, id) {
+  const s = dash.data(id).status;
+  if (s === 'ok') { el.classList.remove('dash-skeleton'); return true; }
+  if (s === 'loading') { el.replaceChildren(); return false; }
+  el.classList.remove('dash-skeleton'); vacio(el, 'No se pudieron cargar los datos.'); return false;
+}
+function tip(el) { return d3.select(el).append('div').attr('class', 'mb-tip').style('display', 'none'); }
+function ubica(t, el, x, y) {
+  t.style('display', 'block'); const n = t.node(), w = n.offsetWidth;
+  t.style('left', Math.max(0, x + 14 + w > el.clientWidth ? x - w - 14 : x + 14) + 'px').style('top', Math.max(0, y) + 'px');
+}
+function lineasTip(t, titulo, items) {
+  t.selectAll('*').remove(); t.append('b').text(titulo);
+  items.forEach((i) => { const d = t.append('div'); if (i.c) d.append('span').style('display', 'inline-block').style('width', '8px').style('height', '8px').style('border-radius', '2px').style('margin-right', '6px').style('background', i.c); d.append('span').text(i.n + ': ' + i.v); });
+}
+function ejes(svg, x, y, W, H, m, fmt, nx) {
+  const gy = svg.append('g'); y.ticks(5).forEach((v) => {
+    gy.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(v)).attr('y2', y(v)).style('stroke', v === 0 ? 'var(--cds-chart-axis)' : 'var(--cds-chart-grid)');
+    gy.append('text').attr('x', m.l - 8).attr('y', y(v)).attr('dy', '.32em').attr('text-anchor', 'end').text(fmt(v));
+  });
+  if (!nx) return;
+  const [a, b] = x.domain(), meses = (b - a) / 2.63e9, paso = Math.max(1, Math.ceil(meses / 12 / Math.max(2, Math.floor((W - m.l) / 62))));
+  let t;
+  if (meses <= 30) t = d3.utcMonth.every(W < 420 ? 6 : 3).range(a, new Date(+b + 1)).map((d) => [d, MES[d.getUTCMonth()].slice(0, 3) + ' ' + String(d.getUTCFullYear()).slice(2)]);
+  else t = d3.utcYear.every(paso).range(d3.utcYear.ceil(a), new Date(+b + 1)).map((d) => [d, d.getUTCFullYear()]);
+  t.forEach(([d, s]) => { if (x(d) < W - 14) svg.append('text').attr('x', x(d)).attr('y', H - 4).attr('text-anchor', 'middle').text(s); });
+}
+const COM = [['com', 'Comercial'], ['viv', 'Vivienda'], ['con', 'Consumo']];
+const G = {
+  cartera: {apila: true, s: COM, div: 1e6, u: ''}, crec: {s: COM.map(([k, n]) => ['g_' + k, n]), u: '%', recorte: 60},
+  mora: {s: COM.map(([k, n]) => ['mora_' + k, n]), u: '%', d: 2, corta: '2019-01', cero: true}, roe: {par: 'roe', u: '%', prom: 'roe_prom'},
+  comex: {barras: true, s: [['inc_comex', 'Comercio exterior'], ['inc_resto', 'Resto comercial'], ['g_com', 'Crecimiento total']], u: ' pp', recorte: 60},
+  utilidad: {barras: true, d: 2, u: '%', s: [['ut_int', 'Intereses y reajustes'], ['ut_com', 'Comisiones'], ['ut_otro', 'Financiero y otros'], ['ut_gas', 'Gastos operacionales'], ['ut_prov', 'Provisiones'], ['ut_imp', 'Impuestos'], ['roa', 'ROA']], corta: '2008-12'},
+  cambio: {barras: true, d: 0, u: '', corta: '2009-12', col: [0, 3, 5, 4, 1, 2], s: [['ca_ing', 'Ingresos'], ['ca_gas', 'Gastos operacionales'], ['ca_det', 'Deterioros'], ['ca_cli', 'Provisiones por clientes'], ['ca_adi', 'Provisiones adicionales'], ['ca_otro', 'Impuestos y otros'], ['ca_util', 'Cambio de la utilidad']]},
+  adicionales: {d: 2, u: '%', corta: '2011-01', cero: true, negra: 3, s: [...COM, ['tot', 'Total']].map(([k, n]) => ['adi_' + k, n])},
+  tarjetas: {barras: true, u: ' pp', recorte: 60, corta: '2009-01', s: [['inc_cuo', 'Créditos en cuotas'], ['inc_tar', 'Tarjetas de crédito'], ['inc_ocon', 'Líneas y otros'], ['g_con', 'Crecimiento total']]},
+  cob: {s: COM.map(([k, n]) => ['cob_' + k, n]), u: '%', d: 0, corta: '2019-01', cero: true, recorte: 1000},
+  larga: {s: [['mora', 'Mora 90+, con filiales'], ['vencida', 'Vencidos, hasta 2008'], ['mora_solo', 'Mora 90+, banco solo']], u: '%', d: 2, cero: true, gris: 2},
+  prov: {s: COM.map(([k, n]) => ['prov_' + k, n]), u: '%', d: 2, cero: true}, gprov: {par: 'gprov', u: '%', d: 2},
+  margen: {s: [['mi_ing', 'Ganados'], ['mi_gas', 'Pagados'], ['mi_net', 'Margen']], u: '%', d: 2, cero: true},
+  fondeo: {s: [['vista', 'A la vista'], ['plazo', 'A plazo'], ['bonos', 'Bonos']], div: 1e6, u: '', cero: true}, apal: {par: 'apal', u: '%', cero: true}
+};
+dash.draw('leg', (el) => {
+  const r = fila(); if (!r) { el.replaceChildren(); return; }
+  const it = elegido() === '999' ? [[r.nombre, C[0]]] : [[r.nombre, C[0]], ['Sistema bancario', 'var(--cds-chart-muted)']];
+  el.replaceChildren(...it.map(([n, c]) => { const s = document.createElement('span'), i = document.createElement('i'); i.style.background = c; s.append(i, n); return s; }));
+});
+dash.draw('g', (el) => {
+  if (!listo(el, 'panel')) return;
+  const g = G[el.dataset.g], b = elegido(), div = g.div || 1, d = g.d ?? 1;
+  let base = serie(b, g.todo) || []; if (g.corta) base = base.filter((r) => r.fecha >= g.corta);
+  const mk = (rows, k, n, c, w) => ({n, c, w, p: rows.map((r) => ({f: r.fecha, x: fecha(r.fecha), v: r[k] == null ? null : r[k] / div}))});
+  let S;
+  if (g.par) {
+    S = [mk(base, g.par, base.length ? base[0].nombre : '', C[0], 2.4)];
+    if (b !== '999' && base.length) S.unshift(mk((serie('999', true) || []).filter((r) => r.fecha >= base[0].fecha), g.par, 'Sistema bancario', 'var(--cds-chart-muted)', 1.8));
+  } else S = g.s.map(([k, n], i) => mk(base, k, n, g.gris === i ? 'var(--cds-chart-muted)' : g.negra === i ? 'var(--color-fg)' : C[(g.col?.[i] ?? i) % C.length], 2.2));
+  const vals = S.flatMap((s) => s.p.map((q) => q.v)).filter((v) => v != null);
+  if (!vals.length || vals.every((v) => v === 0)) { vacio(el, 'Esta institución no tiene datos para este gráfico.'); return; }
+  const W = el.clientWidth, H = 250, m = {l: 44, r: 10, t: 12, b: 24};
+  el.replaceChildren();
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+    .attr('aria-label', el.closest('.mb-card')?.querySelector('h3')?.textContent + ', ' + S.map((s) => { const q = s.p.filter((z) => z.v != null).at(-1); return s.n + ' ' + (q ? N(q.v, d) + g.u : 'sin dato'); }).join(', '));
+  const x = d3.scaleUtc(d3.extent(base, (r) => fecha(r.fecha)), [m.l, W - m.r]);
+  let lo = d3.min(vals), hi = d3.max(vals);
+  if (g.apila) { lo = 0; hi = d3.max(base, (_, i) => d3.sum(S, (s) => s.p[i].v || 0)); }
+  const nb = S.length - 1;
+  if (g.barras) { S[nb].c = 'var(--color-fg)'; S[nb].w = 1.8; const e = base.map((_, i) => S.slice(0, nb).map((s) => s.p[i].v || 0)); lo = Math.min(lo, d3.min(e, (q) => d3.sum(q, (v) => Math.min(v, 0)))); hi = Math.max(hi, d3.max(e, (q) => d3.sum(q, (v) => Math.max(v, 0)))); lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
+  const prom = g.prom && base.length ? base.at(-1)[g.prom] : null; if (prom != null) { lo = Math.min(lo, prom); hi = Math.max(hi, prom); }
+  if (g.cero || lo > 0 && lo < hi * .35) lo = Math.min(0, lo);
+  if (g.recorte) { hi = Math.min(hi, g.recorte); lo = Math.max(Math.min(0, lo), -g.recorte); }
+  const y = d3.scaleLinear([lo, hi], [H - m.b, m.t]).nice(5).clamp(true);
+  const paso = y.ticks(5); ejes(svg, x, y, W, H, m, (v) => N(v, paso[1] - paso[0] < 1 ? (paso[1] - paso[0] < .1 ? 2 : 1) : 0), true);
+  for (const q of ['2008-01', '2022-01']) if (base[0].fecha < q) svg.append('line').attr('x1', x(fecha(q))).attr('x2', x(fecha(q))).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '3 4');
+  if (g.apila) {
+    const ac = base.map(() => 0);
+    S.forEach((s) => { const pts = s.p.map((q, i) => { const y0 = ac[i]; ac[i] += q.v || 0; return {x: q.x, y0, y1: ac[i]}; });
+      svg.append('path').attr('d', d3.area().x((q) => x(q.x)).y0((q) => y(q.y0)).y1((q) => y(q.y1))(pts)).style('fill', s.c).style('stroke', 'var(--color-panel)').style('stroke-width', 1); });
+  } else if (g.barras) {
+    const bw = Math.max(1, (W - m.l - m.r) / base.length * .72);
+    base.forEach((r, i) => { let up = 0, dn = 0; S.slice(0, nb).forEach((s) => { const q = s.p[i]; if (!q.v) return; const a = q.v > 0 ? up : dn, z = a + q.v; if (q.v > 0) up = z; else dn = z;
+      svg.append('rect').attr('x', x(q.x) - bw / 2).attr('width', bw).attr('y', y(Math.max(a, z))).attr('height', Math.abs(y(a) - y(z))).style('fill', s.c); }); });
+  }
+  if (prom != null) svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(prom)).attr('y2', y(prom)).style('stroke', C[0]).style('stroke-dasharray', '6 4').style('opacity', .7);
+  if (!g.apila) (g.barras ? S.slice(nb) : S).forEach((s) => svg.append('path').attr('d', d3.line().defined((q) => q.v != null).x((q) => x(q.x)).y((q) => y(q.v))(s.p)).style('fill', 'none').style('stroke', s.c).style('stroke-width', s.w).style('stroke-linejoin', 'round'));
+  const guia = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)').style('display', 'none'), t = tip(el);
+  svg.append('rect').attr('x', m.l).attr('y', 0).attr('width', Math.max(0, W - m.l - m.r)).attr('height', H).style('fill', 'transparent')
+    .on('pointermove pointerdown', (ev) => {
+      const [px] = d3.pointer(ev, svg.node()), i = d3.bisector((r) => fecha(r.fecha)).center(base, x.invert(px)), f = base[i].fecha;
+      guia.style('display', null).attr('x1', x(fecha(f))).attr('x2', x(fecha(f)));
+      const it = S.map((s) => ({n: s.n, c: s.c, v: s.p.find((q) => q.f === f)?.v})).filter((z) => z.v != null).map((z) => ({...z, v: N(z.v, d) + g.u}));
+      if (g.apila) it.push({n: 'Total', v: N(d3.sum(S, (s) => s.p[i].v || 0), d) + g.u});
+      if (prom != null) it.push({n: 'Promedio propio desde 2010', v: N(prom) + '%'});
+      lineasTip(t, mesTxt(f), it); ubica(t, el, x(fecha(f)), 8);
+    }).on('pointerleave', () => { guia.style('display', 'none'); t.style('display', 'none'); });
+});
+dash.draw('spark', (el) => {
+  const r = serie(elegido()); if (!r) { el.replaceChildren(); return; }
+  const k = el.dataset.k, p = r.filter((q) => q[k] != null); el.replaceChildren(); if (p.length < 2) return;
+  const W = el.clientWidth, H = 34, x = d3.scaleUtc(d3.extent(p, (q) => fecha(q.fecha)), [2, W - 5]), y = d3.scaleLinear(d3.extent(p, (q) => q[k]), [H - 4, 4]);
+  const s = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('aria-hidden', 'true');
+  s.append('path').attr('d', d3.line().x((q) => x(fecha(q.fecha))).y((q) => y(q[k]))(p)).style('fill', 'none').style('stroke', C[0]).style('stroke-width', 1.6);
+  s.append('circle').attr('r', 2.6).attr('cx', x(fecha(p.at(-1).fecha))).attr('cy', y(p.at(-1)[k])).style('fill', C[0]);
+});
+dash.draw('cuota', (el) => {
+  if (!listo(el, 'panel')) return;
+  const u = dash.data('ultimo').data || [], top = u.filter((r) => r.cuota >= .3); el.replaceChildren(); if (!top.length) return;
+  const W = el.clientWidth, h = 380 / top.length, b = elegido(), t = tip(el);
+  const svg = d3.select(el).insert('svg', 'div').attr('width', W).attr('height', 380).attr('role', 'img').attr('aria-label', 'Participación de mercado: ' + top.map((r) => r.nombre + ' ' + N(r.cuota) + '%').join(', '));
+  const g = svg.selectAll('g').data(top).join('g').attr('transform', (_, i) => `translate(0,${i * h})`).style('cursor', 'pointer');
+  const lab = g.append('text').attr('y', h / 2).attr('dy', '.32em').text((r) => r.nombre); const L = d3.max(lab.nodes(), (n) => n.getComputedTextLength()) + 10;
+  const x = d3.scaleLinear([0, d3.max(top, (r) => r.cuota)], [0, Math.max(20, W - L - 48)]);
+  g.append('rect').attr('x', L).attr('y', h * .16).attr('height', h * .68).attr('width', (r) => Math.max(1, x(r.cuota))).attr('rx', 2).style('fill', (r) => b === '999' || r.banco === b ? C[0] : 'var(--cds-chart-muted)');
+  g.append('text').attr('x', (r) => L + x(r.cuota) + 6).attr('y', h / 2).attr('dy', '.32em').text((r) => N(r.cuota) + '%');
+  g.append('rect').attr('width', W).attr('height', h).style('fill', 'transparent').on('click', (_, r) => dash.setParams({banco: r.banco === b ? '999' : r.banco}))
+    .on('pointermove', (ev, r) => { const [px, py] = d3.pointer(ev, el); lineasTip(t, r.nombre, [{n: 'Colocaciones', v: plata(r.coloc)}, {n: 'Crecimiento 12 m', v: N(r.g_coloc) + '%'}]); ubica(t, el, px, Math.min(py, 310)); }).on('pointerleave', () => t.style('display', 'none'));
+});
+dash.draw('mapa', (el) => {
+  if (!listo(el, 'panel')) return;
+  const D = (dash.data('ultimo').data || []).filter((r) => r.cuota >= 1 && r.mora != null && r.roe != null); el.replaceChildren(); if (!D.length) return;
+  const W = el.clientWidth, H = 380, m = {l: 44, r: 16, t: 26, b: 42}, b = elegido();
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Mora y ROE por banco: ' + D.map((r) => `${r.nombre} mora ${N(r.mora, 2)}%, ROE ${N(r.roe)}%`).join('; '));
+  const x = d3.scaleLinear([0, d3.max(D, (r) => r.mora) * 1.12], [m.l + 14, W - m.r - 14]), y = d3.scaleLinear([Math.min(0, d3.min(D, (r) => r.roe)), d3.max(D, (r) => r.roe) * 1.1], [H - m.b, m.t]).nice(5), rr = d3.scaleSqrt([0, d3.max(D, (r) => r.coloc)], [3, Math.min(26, W / 18)]);
+  ejes(svg, x, y, W, H, m, (v) => N(v, 0), false);
+  x.ticks(5).forEach((v) => svg.append('text').attr('x', x(v)).attr('y', H - 24).attr('text-anchor', 'middle').text(N(v, 0)));
+  svg.append('text').attr('x', W - m.r).attr('y', H - 5).attr('text-anchor', 'end').text('Mora de 90 días o más, % →');
+  svg.append('text').attr('x', 0).attr('y', 10).text('↑ ROE, %');
+  const t = tip(el), puestos = [];
+  D.forEach((r) => { const cx = x(r.mora), cy = y(r.roe), R = rr(r.coloc);
+    svg.append('circle').attr('cx', cx).attr('cy', cy).attr('r', R).style('fill', b === '999' || r.banco === b ? C[0] : 'var(--cds-chart-muted)').style('fill-opacity', .55).style('stroke', 'var(--color-panel)').style('stroke-width', 1.5).style('cursor', 'pointer')
+      .on('click', () => dash.setParams({banco: r.banco === b ? '999' : r.banco}))
+      .on('pointermove', () => { lineasTip(t, r.nombre, [{n: 'ROE', v: N(r.roe) + '%'}, {n: 'Mora', v: N(r.mora, 2) + '%'}, {n: 'Colocaciones', v: plata(r.coloc)}]); ubica(t, el, cx + R, cy - 20); }).on('pointerleave', () => t.style('display', 'none'));
+    puestos.push({x0: cx - R * .7, x1: cx + R * .7, y0: cy - R * .7, y1: cy + R * .7, circ: r.banco}); });
+  D.forEach((r) => { const cx = x(r.mora), cy = y(r.roe), R = rr(r.coloc), tx = svg.append('text').text(r.nombre).style('pointer-events', 'none').style('fill', 'var(--color-fg)'), w = tx.node().getComputedTextLength();
+    const op = [[cx + R + 4, cy + 4], [cx - R - 4 - w, cy + 4], [cx - w / 2, cy - R - 5], [cx - w / 2, cy + R + 13], [cx - R, cy - R - 5], [cx - R, cy + R + 13]];
+    const ok = op.find(([a, c]) => a > m.l && a + w < W && c > 12 && c < H - m.b && !puestos.some((q) => q.circ !== r.banco && a < q.x1 && a + w > q.x0 && c - 11 < q.y1 && c + 3 > q.y0));
+    if (!ok) { tx.remove(); return; }
+    tx.attr('x', ok[0]).attr('y', ok[1]); puestos.push({x0: ok[0], x1: ok[0] + w, y0: ok[1] - 11, y1: ok[1] + 3}); });
+});
+let orden = {k: 'coloc', s: -1};
+const DEC = {coloc: 0, util12: 0, mora: 2, prov: 2, cuota: 2};
+dash.draw('tabla', (el) => {
+  const u = dash.data('ultimo'); if (u.status !== 'ok' || !u.data) { el.replaceChildren(); return; }
+  const {k, s} = orden, cols = ['nombre', 'coloc', 'cuota', 'g_coloc', 'util12', 'roe', 'efic', 'mora', 'prov', 'apal'];
+  const rows = [...u.data].sort((a, b) => a[k] == null ? 1 : b[k] == null ? -1 : k === 'nombre' ? s * a[k].localeCompare(b[k], 'es') : s * (a[k] - b[k]));
+  el.replaceChildren(...rows.map((r) => { const tr = document.createElement('tr'); tr.dataset.key = r.nombre; tr.tabIndex = 0; if (r.banco === elegido()) tr.className = 'on';
+    const ir = () => dash.setParams({banco: r.banco === elegido() ? '999' : r.banco}); tr.onclick = ir; tr.onkeydown = (e) => { if (e.key === 'Enter') ir(); };
+    cols.forEach((c) => { const td = document.createElement('td'); td.textContent = c === 'nombre' ? r[c] : N(r[c], DEC[c] ?? 1); tr.append(td); }); return tr; }));
+});
+document.querySelectorAll('#tabla-bancos th').forEach((th) => th.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+  const k = th.dataset.field; orden = {k, s: orden.k === k ? -orden.s : k === 'nombre' ? 1 : -1};
+  document.querySelectorAll('#tabla-bancos th').forEach((o) => { if (o === th) o.setAttribute('aria-sort', orden.s < 0 ? 'descending' : 'ascending'); else o.removeAttribute('aria-sort'); });
+  dash.draw('tabla');
+})));
+})();
+dash.iniciar('datos/panel_bancos.json');

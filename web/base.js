@@ -1,0 +1,26 @@
+/* Base mínima del monitor: guarda el filtro, carga los datos y vuelve a dibujar cada parte marcada con data-draw. */
+window.dash = (() => {
+  const q = new URLSearchParams(location.search), anios = parseInt(q.get('desde') ?? '5', 10);
+  const P = {banco: /^\d{3}$/.test(q.get('banco') || '') ? q.get('banco') : '999', anios: [0, 3, 5, 2008].includes(anios) ? anios : 5};
+  const datos = {panel: {status: 'loading'}}, calculos = {}, memoria = {}, dibujos = {}, avisos = [];
+  const data = (id) => {
+    const c = calculos[id]; if (!c) return datos[id];
+    const mal = c.inputs.map(data).find((d) => d.status !== 'ok'); if (mal) return {status: mal.status};
+    return memoria[id] ??= {status: 'ok', data: c.fn(...c.inputs.map((i) => data(i).data))};
+  };
+  const dibuja = (k) => document.querySelectorAll(`[data-draw="${k}"]`).forEach((el) => dibujos[k](el));
+  const todo = () => { for (const k in memoria) delete memoria[k]; avisos.forEach((f) => f()); Object.keys(dibujos).forEach(dibuja); };
+  let ancho = innerWidth, espera;
+  addEventListener('resize', () => { if (innerWidth === ancho) return; ancho = innerWidth; clearTimeout(espera); espera = setTimeout(todo, 120); });
+  return {
+    colors: ['#ffb000', '#4ea3e8', '#3fbf8f', '#a98bf0', '#ec6fa3', '#8fdbe6'], data, params: () => P,
+    calc: (id, o) => { calculos[id] = o; }, onData: (f) => avisos.push(f), draw: (k, f) => f ? dibujos[k] = f : dibuja(k),
+    setParams: (o) => { Object.assign(P, o); history.replaceState(null, '', `?banco=${P.banco}&desde=${P.anios}`); todo(); },
+    iniciar: async (url) => {
+      todo();
+      try { const r = await fetch(url, {cache: 'no-cache'}); if (!r.ok) throw new Error(r.status); datos.panel = {status: 'ok', data: (await r.json()).rows}; if (!datos.panel.data.some((f) => f.banco === P.banco)) P.banco = '999'; }
+      catch (e) { console.error(e); datos.panel = {status: 'error'}; }
+      (document.fonts?.ready || Promise.resolve()).then(todo);
+    }
+  };
+})();
