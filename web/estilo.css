@@ -18,7 +18,7 @@ main.hoja{padding-top:32px}
 .dash-select{font:inherit;font-size:17px;color:var(--color-fg);background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:8px;padding:10px 14px;min-width:230px;max-width:100%}
 [hidden]{display:none!important}
 .mb{display:grid;gap:var(--cds-gap-xl);color:var(--color-fg);font-family:var(--font-anthropic-sans);font-variant-numeric:tabular-nums}
-.mb-top{display:grid;gap:var(--cds-gap-lg)}
+.mb-top{display:grid;gap:clamp(24px,2.6vw,36px);margin-bottom:8px}
 .mb h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(34px,5vw,60px);line-height:1.08;margin:0 0 14px}
 .mb h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0}
 .mb h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0}
