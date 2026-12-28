@@ -1,7 +1,7 @@
 /* Base mínima del monitor: guarda el filtro, carga los datos y vuelve a dibujar cada parte marcada con data-draw. */
 window.dash = (() => {
   const q = new URLSearchParams(location.search), anios = parseInt(q.get('desde') ?? '5', 10);
-  const P = {banco: /^\d{3}(,\d{3}){0,3}$/.test(q.get('banco') || '') ? q.get('banco') : '999', anios: [0, 3, 5, 2008].includes(anios) ? anios : 5};
+  const P = {banco: /^\d{3}(,\d{3}){0,3}$/.test(q.get('banco') || '') ? q.get('banco') : '999', anios: [0, 3, 5, 2008].includes(anios) ? anios : 5, real: q.get('real') === '1'};
   const datos = {panel: {status: 'loading'}}, calculos = {}, memoria = {}, dibujos = {}, avisos = [];
   const data = (id) => {
     const c = calculos[id]; if (!c) return datos[id];
@@ -10,12 +10,13 @@ window.dash = (() => {
   };
   const dibuja = (k) => document.querySelectorAll(`[data-draw="${k}"]`).forEach((el) => dibujos[k](el));
   const todo = () => { for (const k in memoria) delete memoria[k]; avisos.forEach((f) => f()); Object.keys(dibujos).forEach(dibuja); };
+  const guarda = (o) => { Object.assign(P, o); history.replaceState(null, '', `?banco=${P.banco}&desde=${P.anios}${P.real ? '&real=1' : ''}`); };
   let ancho = innerWidth, espera;
   addEventListener('resize', () => { if (innerWidth === ancho) return; ancho = innerWidth; clearTimeout(espera); espera = setTimeout(todo, 120); });
   return {
     colors: ['#4d8ae6', '#d76e38', '#4ba58a', '#c89132', '#d1588a', '#4ea93c'], data, params: () => P,
     calc: (id, o) => { calculos[id] = o; }, onData: (f) => avisos.push(f), draw: (k, f) => f ? dibujos[k] = f : dibuja(k),
-    setParams: (o) => { Object.assign(P, o); history.replaceState(null, '', `?banco=${P.banco}&desde=${P.anios}`); todo(); },
+    guarda, setParams: (o) => { guarda(o); todo(); },
     iniciar: async (url) => {
       todo();
       try { const r = await fetch(url, {cache: 'no-cache'}); if (!r.ok) throw new Error(r.status); datos.panel = {status: 'ok', data: (await r.json()).rows}; const hay = new Set(datos.panel.data.map((f) => f.banco)), l = [...new Set(P.banco.split(','))].filter((x) => hay.has(x)); P.banco = (l.length > 1 ? l.filter((x) => x !== '999') : l).join(',') || '999'; }

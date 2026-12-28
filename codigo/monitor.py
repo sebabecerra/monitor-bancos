@@ -67,7 +67,7 @@ def antiguos():
         act = s("1","2") - s("16") - min(s("2127"), s("4127")) - min(s("25"), s("45")) - s("42")
         out[k] = {"activos": act, "coloc": g["com"]+g["viv"]+g["con"]+g["interb"], "com": g["com"], "viv": g["viv"], "con": g["con"], "comex": g["comex"],
                   "vista": g["vista"], "plazo": g["plazo"], "bonos": g["bonos"], "prov": -g["provs"], "patr": s("43","44") + util, "util": util,
-                  "int1": ganados, "net1": ganados - pagados, "gprov": -g["gp"], "vencida": g["vencida"]}
+                  "int1": ganados, "net1": ganados - pagados, "gprov": -g["gp"], "vencida": g["vencida"], "cc": v.get("1105", 0)}
     return pd.DataFrame.from_dict(out, orient="index")
 mora = {}
 for z in sorted((D/"raw"/"estados_zip").rglob("*.zip")):
@@ -84,7 +84,31 @@ for z in sorted((D/"raw"/"estados_zip").rglob("*.zip")):
                     mora.setdefault((r[3], pd.Period(year=y, month=m, freq="M")), {})[k] = float(v[c[y >= 2022]].strip().replace(",", "."))/div
 nuevo = bal.join(res, how="outer")
 nuevo = nuevo[nuevo.index.get_level_values(1) >= pd.Period("2008-01", "M")]
-t = pd.concat([antiguos(), nuevo])
+
+def empalme_2004(v):
+    """En enero de 2004 los deudores en cuentas corrientes (1105), que estaban en comercial, se reparten entre comercial y consumo.
+    Hacia atrás se pasa a consumo la misma parte de esa cuenta. El total no cambia. La parte de cada banco se estima con
+    el salto de su cartera de consumo en ese mes, descontado su crecimiento normal; si el banco ya no existía, se usa la del sistema."""
+    dic, ene, jun = (pd.Period(x, "M") for x in ("2003-12", "2004-01", "2004-06"))
+    def parte(b):
+        try: c0, c1, c6, cc = v.con[(b, dic)], v.con[(b, ene)], v.con[(b, jun)], v.cc[(b, dic)]
+        except KeyError: return None
+        if cc <= 0 or c1 <= 0: return 0.0
+        mensual = min(max((c6/c1)**(1/5) - 1, -.03), .03) if c6 > 0 else 0
+        return min(max((c1 - c0*(1 + mensual))/cc, 0), 1)
+    sistema = parte("999")
+    per = v.index.get_level_values(1); antes = per < ene
+    pasa = pd.Series(0.0, v.index)
+    for b in v.index.get_level_values(0).unique():
+        if b != "999":
+            p = parte(b); m = antes & (v.index.get_level_values(0) == b)
+            pasa[m] = v.cc[m].fillna(0)*(sistema if p is None else p)
+    suma = pasa.groupby(level=1).sum()
+    m = antes & (v.index.get_level_values(0) == "999"); pasa[m] = suma.reindex(per[m]).values
+    pasa = pasa.clip(upper=v.com.clip(lower=0))
+    v["com"], v["con"] = v.com - pasa, v.con + pasa
+    return v.drop(columns="cc")
+t = pd.concat([empalme_2004(antiguos()), nuevo])
 mo = pd.DataFrame.from_dict(mora, orient="index")
 t = t.join(mo.drop(columns="vencida"), how="left")
 t["vencida"] = t.vencida.fillna(mo.vencida)
@@ -109,6 +133,7 @@ t.index.names = ["banco","per"]
 # UF del último día de cada mes: su variación en 12 meses convierte el crecimiento nominal en real
 f = D/"processed"/"indicadores"/"uf.csv"
 UF = pd.read_csv(f).assign(per=lambda x: pd.PeriodIndex(x.Fecha, freq="M")).sort_values("Fecha").groupby("per").Valor.last() if f.exists() else pd.Series(dtype=float, index=pd.PeriodIndex([], freq="M"))
+REF = t.index.get_level_values(1).max()                     # los montos reales van en pesos del último mes
 filas = []
 for b, g in t.groupby(level=0):
     g = g.droplevel(0)
@@ -126,6 +151,7 @@ for b, g in t.groupby(level=0):
     for c in ("pcli","adic","gast","det","util","comi","imp","ing","gas","intg","intn","gprov"):                       # acumulado del año -> suma móvil de 12 meses
         mes = g[c].where(g.index.month == 1, g[c] - g[c].shift(1))
         g[c+"12"] = mes.rolling(12, min_periods=12).sum()
+        g[c+"R"] = (mes*(UF[REF]/UF.reindex(g.index))).rolling(12, min_periods=12).sum() if REF in UF.index else float("nan")   # lo mismo en pesos de REF
     r = pd.DataFrame(index=g.index)
     for c in ("activos","coloc","com","viv","con","vista","plazo","bonos","patr"): r[c] = g[c].round(0)
     r["util12"] = g.util12.round(0)
@@ -134,9 +160,11 @@ for b, g in t.groupby(level=0):
         r["g_"+c] = ((g[c]/base - 1)*100).where(base > 0).round(2)
     # comparaciones de 12 meses que cruzan un cambio de definición: no se muestran
     r.loc[r.index.year == 2008, "g_activos"] = None                                 # cambia la norma contable
-    r.loc[r.index.year == 2004, ["g_com", "g_con"]] = None                          # cuentas corrientes pasan de comercial a su cartera
     uf = UF.reindex(r.index); uf12 = uf/UF.reindex(r.index - 12).values
-    for c in ("coloc","com","viv","con"): r["r_"+c] = (((1 + r["g_"+c].astype(float)/100)/uf12 - 1)*100).round(2)
+    r["real"] = (UF[REF]/uf).round(5) if REF in UF.index else None      # monto real = monto nominal x real
+    r["r_util12"] = ((g.utilR/g.utilR.shift(12) - 1)*100).where(g.utilR.shift(12) > 0).round(2)
+    r["R_util12"] = g.utilR.round(0)
+    for c in ("coloc","com","viv","con","activos"): r["r_"+c] = (((1 + r["g_"+c].astype(float)/100)/uf12 - 1)*100).round(2)
     prom = lambda c: g[c].rolling(13, min_periods=13).mean()
     r["roe"] = (g.util12/prom("patr")*100).round(2)
     r["roa"] = (g.util12/prom("activos")*100).round(3)
@@ -147,7 +175,6 @@ for b, g in t.groupby(level=0):
     com0 = g.com.shift(12)
     r["inc_comex"] = ((g.comex.fillna(0) - g.comex.fillna(0).shift(12))/com0*100).where(com0 > 0).round(2)
     r["inc_resto"] = (((g.com - g.comex.fillna(0)) - (g.com - g.comex.fillna(0)).shift(12))/com0*100).where(com0 > 0).round(2)
-    r.loc[r.index.year == 2004, ["inc_comex", "inc_resto"]] = None
     r["roe_prom"] = round(r.roe[r.index >= pd.Period("2010-01", "M")].mean(), 2)
     r["prov"] = (-g["prov"]/g.coloc*100).where(g.coloc > 0).round(2)
     r["apal"] = (g.patr/g.activos*100).round(2)
@@ -170,12 +197,20 @@ for b, g in t.groupby(level=0):
     ok = cam["ca_otro"].notna()
     for c, v in cam.items(): r[c] = v.where(ok).round(2)
     r["ca_util"] = dif(g.util12).where(ok).round(2)
+    camR = {"R_ca_"+k: dif(g[v]) for k, v in (("ing","ingR"),("gas","gastR"),("det","detR"),("cli","pcliR"),("adi","adicR"))}
+    camR["R_ca_otro"] = dif(g.utilR) - sum(camR.values()); camR["R_ca_util"] = dif(g.utilR)
+    for c, v in camR.items(): r[c] = v.where(ok).round(1)
     d11 = r.index >= pd.Period("2011-01","M")   # provisiones adicionales: % de cada cartera y del total
     for c in ("com","viv","con"): r["adi_"+c] = (g["a_"+c].fillna(0)/g[c]*100).where((g[c] > 0) & d11).round(3)
     r["adi_tot"] = ((g.a_com.fillna(0)+g.a_viv.fillna(0)+g.a_con.fillna(0))/g.coloc_ca*100).where((g.coloc_ca > 0) & d11).round(3)
     con0 = g.con.shift(12)
     for c in ("cuo","tar"): r["inc_"+c] = ((g[c].fillna(0) - g[c].fillna(0).shift(12))/con0*100).where((con0 > 0) & (r.index >= pd.Period("2009-01","M"))).round(2)
     r["inc_ocon"] = (r.g_con - r.inc_cuo - r.inc_tar).round(2)
+    # aportes al crecimiento real
+    ap = lambda x, base: ((x.fillna(0)/uf12 - x.fillna(0).shift(12))/base*100)
+    r["R_inc_comex"] = ap(g.comex, com0).where(com0 > 0).round(2); r["R_inc_resto"] = (r.r_com - r.R_inc_comex).round(2)
+    for c in ("cuo","tar"): r["R_inc_"+c] = ap(g[c], con0).where(r["inc_"+c].notna()).round(2)
+    r["R_inc_ocon"] = (r.r_con - r.R_inc_cuo - r.R_inc_tar).round(2)
     for c in ("com","viv","con"): r["cob_"+c] = (-g["p_"+c]/g["m_"+c]*100).where(g["m_"+c] > 0).round(1)
     for c in SOLV.values(): r[c] = g[c].round(2)
     r["iac_u"] = g.iac.ffill(limit=3).round(2)              # último dato: la solvencia sale uno o dos meses después que el resto

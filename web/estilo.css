@@ -62,6 +62,7 @@ main.hoja{padding-top:32px}
 @media(max-width:760px){.mb-ctl,.mb-ctl .dash-select,.mb-seg{width:100%}.mb-seg button{flex:1;font-size:14px;padding:11px 4px}.mb-grid{grid-template-columns:minmax(0,1fr)}.mb-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.mb-kpi .v{font-size:22px}}
 @media(max-width:680px){.hoja{padding:0 16px}}
 .mb:not(.comp) .dos,.mb.comp .uno{display:none!important}
+.mb .mb-aviso{margin-top:-14px}
 .mb-chips{display:flex;flex-wrap:wrap;gap:8px}
 .mb-chip{display:inline-flex;align-items:center;gap:9px;font:inherit;font-size:16px;line-height:1.5;padding:9px 14px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-panel);color:var(--color-fg)}
 button.mb-chip{cursor:pointer}button.mb-chip:hover{border-color:var(--color-fg-muted)}button.mb-chip::after{content:"×";color:var(--color-fg-muted);font-size:18px;line-height:1}
@@ -69,7 +70,6 @@ button.mb-chip{cursor:pointer}button.mb-chip:hover{border-color:var(--color-fg-m
 .mb-leg .mb-ray{margin-right:7px}
 #cifras th{color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium)}
 .mb-cab{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:center}
-.mb-dos{display:flex;flex-wrap:wrap;gap:6px}
 .mb-seg.mb-car button{font-size:var(--cds-font-size-caption);padding:5px 10px}
 .mb-cmp td,.mb-cmp th{white-space:normal!important;cursor:default}
 .mb-cmp tbody tr{cursor:default}.mb-cmp tr.t td{font-weight:var(--cds-font-weight-medium)}

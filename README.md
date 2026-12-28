@@ -88,7 +88,8 @@ El notebook usa la copia de `monitor.py` que está en `Dropbox/bancos/data/proce
 
 # Cuidados al leer los datos
 
-- Los montos son nominales. El crecimiento se puede ver nominal o real, descontando la UF.
+- El botón Nominal / Real cambia los montos y el crecimiento de toda la página. Los montos reales van en pesos del último mes, ajustados por la UF.
+- Comercial y consumo antes de 2004 están empalmados: es una estimación.
 - La CMF cambió el plan de cuentas en enero de 2008 y en enero de 2022. Las series se empalmaron y pueden tener saltos.
 - La solvencia cambia de norma en diciembre de 2020, a Basilea III.
 - La mora de 90 días o más del banco con filiales parte en enero de 2019.
