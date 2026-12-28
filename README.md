@@ -88,7 +88,7 @@ El notebook usa la copia de `monitor.py` que está en `Dropbox/bancos/data/proce
 
 # Cuidados al leer los datos
 
-- El botón Nominal / Real cambia los montos y el crecimiento de toda la página. Los montos reales van en pesos del último mes, ajustados por la UF.
+- El botón Nominal / Real cambia los montos y el crecimiento de toda la página. Los montos reales son el monto dividido por la UF del mes, en millones de UF.
 - Comercial y consumo antes de 2004 están empalmados: es una estimación.
 - La CMF cambió el plan de cuentas en enero de 2008 y en enero de 2022. Las series se empalmaron y pueden tener saltos.
 - La solvencia cambia de norma en diciembre de 2020, a Basilea III.

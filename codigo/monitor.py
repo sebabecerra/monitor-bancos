@@ -133,7 +133,6 @@ t.index.names = ["banco","per"]
 # UF del último día de cada mes: su variación en 12 meses convierte el crecimiento nominal en real
 f = D/"processed"/"indicadores"/"uf.csv"
 UF = pd.read_csv(f).assign(per=lambda x: pd.PeriodIndex(x.Fecha, freq="M")).sort_values("Fecha").groupby("per").Valor.last() if f.exists() else pd.Series(dtype=float, index=pd.PeriodIndex([], freq="M"))
-REF = t.index.get_level_values(1).max()                     # los montos reales van en pesos del último mes
 filas = []
 for b, g in t.groupby(level=0):
     g = g.droplevel(0)
@@ -151,7 +150,7 @@ for b, g in t.groupby(level=0):
     for c in ("pcli","adic","gast","det","util","comi","imp","ing","gas","intg","intn","gprov"):                       # acumulado del año -> suma móvil de 12 meses
         mes = g[c].where(g.index.month == 1, g[c] - g[c].shift(1))
         g[c+"12"] = mes.rolling(12, min_periods=12).sum()
-        g[c+"R"] = (mes*(UF[REF]/UF.reindex(g.index))).rolling(12, min_periods=12).sum() if REF in UF.index else float("nan")   # lo mismo en pesos de REF
+        g[c+"R"] = (mes/UF.reindex(g.index)).rolling(12, min_periods=12).sum()   # lo mismo en millones de UF: cada mes dividido por su UF
     r = pd.DataFrame(index=g.index)
     for c in ("activos","coloc","com","viv","con","vista","plazo","bonos","patr"): r[c] = g[c].round(0)
     r["util12"] = g.util12.round(0)
@@ -161,9 +160,9 @@ for b, g in t.groupby(level=0):
     # comparaciones de 12 meses que cruzan un cambio de definición: no se muestran
     r.loc[r.index.year == 2008, "g_activos"] = None                                 # cambia la norma contable
     uf = UF.reindex(r.index); uf12 = uf/UF.reindex(r.index - 12).values
-    r["real"] = (UF[REF]/uf).round(5) if REF in UF.index else None      # monto real = monto nominal x real
+    r["uf"] = uf.round(2)                                   # monto real = monto / uf, en millones de UF
     r["r_util12"] = ((g.utilR/g.utilR.shift(12) - 1)*100).where(g.utilR.shift(12) > 0).round(2)
-    r["R_util12"] = g.utilR.round(0)
+    r["R_util12"] = g.utilR.round(3)
     for c in ("coloc","com","viv","con","activos"): r["r_"+c] = (((1 + r["g_"+c].astype(float)/100)/uf12 - 1)*100).round(2)
     prom = lambda c: g[c].rolling(13, min_periods=13).mean()
     r["roe"] = (g.util12/prom("patr")*100).round(2)
@@ -197,9 +196,10 @@ for b, g in t.groupby(level=0):
     ok = cam["ca_otro"].notna()
     for c, v in cam.items(): r[c] = v.where(ok).round(2)
     r["ca_util"] = dif(g.util12).where(ok).round(2)
-    camR = {"R_ca_"+k: dif(g[v]) for k, v in (("ing","ingR"),("gas","gastR"),("det","detR"),("cli","pcliR"),("adi","adicR"))}
-    camR["R_ca_otro"] = dif(g.utilR) - sum(camR.values()); camR["R_ca_util"] = dif(g.utilR)
-    for c, v in camR.items(): r[c] = v.where(ok).round(1)
+    difUF = lambda x: x - x.shift(12)
+    camR = {"R_ca_"+k: difUF(g[v]) for k, v in (("ing","ingR"),("gas","gastR"),("det","detR"),("cli","pcliR"),("adi","adicR"))}
+    camR["R_ca_otro"] = difUF(g.utilR) - sum(camR.values()); camR["R_ca_util"] = difUF(g.utilR)
+    for c, v in camR.items(): r[c] = v.where(ok).round(3)
     d11 = r.index >= pd.Period("2011-01","M")   # provisiones adicionales: % de cada cartera y del total
     for c in ("com","viv","con"): r["adi_"+c] = (g["a_"+c].fillna(0)/g[c]*100).where((g[c] > 0) & d11).round(3)
     r["adi_tot"] = ((g.a_com.fillna(0)+g.a_viv.fillna(0)+g.a_con.fillna(0))/g.coloc_ca*100).where((g.coloc_ca > 0) & d11).round(3)
