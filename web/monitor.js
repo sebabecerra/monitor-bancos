@@ -132,19 +132,21 @@ function ejes(svg, x, y, W, H, m, fmt, nx) {
 const COM = [['com', 'Comercial'], ['viv', 'Vivienda'], ['con', 'Consumo']];
 const G = {
   cartera: {apila: true, s: COM, div: 1e6, dR: 0, u: ''}, crec: {s: COM.map(([k, n]) => ['g_' + k, n]), u: '%', recorte: 60},
-  mora: {s: COM.map(([k, n]) => ['mora_' + k, n]), u: '%', d: 2, corta: '2019-01', cero: true}, roe: {par: 'roe', u: '%', prom: 'roe_prom'},
+  mora: {s: COM.map(([k, n]) => ['mora_' + k, n]), u: '%', d: 2, corta: '2016-01', cero: true}, roe: {par: 'roe', u: '%', prom: 'roe_prom'},
   comex: {barras: true, s: [['inc_comex', 'Comercio exterior'], ['inc_resto', 'Resto comercial'], ['g_com', 'Crecimiento total']], u: ' pp', recorte: 60},
   utilidad: {barras: true, d: 2, u: '%', s: [['ut_int', 'Intereses y reajustes'], ['ut_com', 'Comisiones'], ['ut_otro', 'Financiero y otros'], ['ut_gas', 'Gastos operacionales'], ['ut_prov', 'Provisiones'], ['ut_imp', 'Impuestos'], ['roa', 'ROA']], corta: '2008-12'},
   cambio: {barras: true, d: 0, dR: 1, u: '', corta: '2009-12', col: [0, 3, 5, 4, 1, 2], s: [['ca_ing', 'Ingresos'], ['ca_gas', 'Gastos operacionales'], ['ca_det', 'Deterioros'], ['ca_cli', 'Provisiones por clientes'], ['ca_adi', 'Provisiones adicionales'], ['ca_otro', 'Impuestos y otros'], ['ca_util', 'Cambio de la utilidad']]},
   adicionales: {d: 2, u: '%', corta: '2011-01', cero: true, negra: 3, s: [...COM, ['tot', 'Total']].map(([k, n]) => ['adi_' + k, n])},
   tarjetas: {barras: true, u: ' pp', recorte: 60, corta: '2009-01', s: [['inc_cuo', 'Créditos en cuotas'], ['inc_tar', 'Tarjetas de crédito'], ['inc_ocon', 'Líneas y otros'], ['g_con', 'Crecimiento total']]},
-  cob: {s: COM.map(([k, n]) => ['cob_' + k, n]), u: '%', d: 0, corta: '2019-01', cero: true, recorte: 1000},
+  cob: {s: COM.map(([k, n]) => ['cob_' + k, n]), u: '%', d: 0, corta: '2016-01', cero: true, recorte: 1000},
   larga: {s: [['mora', 'Mora 90+, con filiales'], ['vencida', 'Vencidos, hasta 2008'], ['mora_solo', 'Mora 90+, banco solo']], u: '%', d: 2, cero: true, gris: 2},
   prov: {s: COM.map(([k, n]) => ['prov_' + k, n]), u: '%', d: 2, cero: true}, gprov: {par: 'gprov', u: '%', d: 2},
   margen: {s: [['mi_ing', 'Ganados'], ['mi_gas', 'Pagados'], ['mi_net', 'Margen']], u: '%', d: 2, cero: true},
   fondeo: {s: [['vista', 'A la vista'], ['plazo', 'A plazo'], ['bonos', 'Bonos']], div: 1e6, dR: 0, u: '', cero: true}, apal: {par: 'apal', u: '%', cero: true},
   solv: {par: 'iac', u: '%', corta: '2002-06', techo: 40, marca: ['2020-12']},
   calidad: {s: [['iac', 'Patrimonio efectivo'], ['t1', 'Capital nivel 1'], ['cet1', 'Capital básico, CET1']], u: '%', corta: '2020-12', techo: 40, marca: []},
+  concen: {fija: true, d: 1, u: '%', cero: true, negra: 0, col: [0, 0, 1, 2], s: [['c4_coloc', 'Total'], ['c4_com', 'Comercial'], ['c4_viv', 'Vivienda'], ['c4_con', 'Consumo']]},
+  nbancos: {fija: true, d: 0, u: ' bancos', cero: true, marca: [], s: [['n', 'Bancos con colocaciones']]},
   holgura: {par: 'holg', u: ' pp', d: 2, corta: '2021-12', techo: 20, cero: true, marca: []},
   usocap: {apila: true, d: 2, u: '%', corta: '2021-12', techo: 40, marca: [], fin: 'holg', total: 'Capital básico, CET1', col: [1, 3, 5, 0], s: [['ho_min', 'Mínimos'], ['ho_car', 'Cargos sistémico y de supervisión'], ['ho_col', 'Colchones'], ['holg', 'Holgura']]}
 };
@@ -157,10 +159,10 @@ const ultimoDe = (k) => (r) => { const z = (serie(r.banco, true) || []).slice(-4
 const CMP = {
   cartera: {k: 'cuota', t: 'Participación de mercado en el tiempo', s: '% de las colocaciones del sistema', u: '%', sis: false},
   crec: {car: porCartera('g_', 'g_coloc'), t: 'Crecimiento', s: () => `Variación ${real ? 'real' : 'nominal'} en 12 meses de ${DEL[cartera]}, %. Se corta en ±60%`, u: '%', recorte: 60},
-  mora: {car: porCartera('mora_', 'mora'), t: 'Mora de 90 días o más', s: () => `% de ${DEL[cartera]}, banco con filiales. Desde 2019`, u: '%', d: 2, corta: '2019-01', cero: true},
+  mora: {car: porCartera('mora_', 'mora'), t: 'Mora de 90 días o más', s: () => `% de ${DEL[cartera]}, banco con filiales. Desde 2016`, u: '%', d: 2, corta: '2016-01', cero: true},
   prov: {car: porCartera('prov_', 'prov'), t: 'Provisiones', s: () => `Pérdida que el banco espera, % de ${DEL[cartera]}`, u: '%', d: 2, cero: true},
   adicionales: {car: porCartera('adi_', 'adi_tot'), t: 'Provisiones adicionales', s: () => `Colchón voluntario, % de ${DEL[cartera]}. Desde 2011`, u: '%', d: 2, corta: '2011-01', cero: true},
-  cob: {car: porCartera('cob_', 'cobertura'), t: 'Provisiones sobre mora', s: () => `Provisiones, % de la mora de ${DEL[cartera]}. Desde 2019. Se corta en 1.000%`, u: '%', d: 0, corta: '2019-01', cero: true, recorte: 1000},
+  cob: {car: porCartera('cob_', 'cobertura'), t: 'Provisiones sobre mora', s: () => `Provisiones, % de la mora de ${DEL[cartera]}. Desde 2016. Se corta en 1.000%`, u: '%', d: 0, corta: '2016-01', cero: true, recorte: 1000},
   gprov: {k: 'gprov', t: 'Gasto por riesgo de crédito', s: 'Gasto neto de 12 meses, % de las colocaciones promedio', u: '%', d: 2},
   larga: {k: 'mora_solo', t: 'Créditos impagos, serie larga', s: 'Mora de 90 días o más del banco sin filiales, % de las colocaciones. Desde 2009', u: '%', d: 2, corta: '2009-01', cero: true},
   roe: {k: 'roe', t: 'Rentabilidad sobre patrimonio', s: 'ROE de 12 meses, %', u: '%'},
@@ -205,11 +207,19 @@ dash.draw('leg', (el) => {
   const it = elegido() === '999' ? [[r.nombre, C[0]]] : [[r.nombre, C[0]], ['Sistema bancario', 'var(--cds-chart-muted)']];
   el.replaceChildren(...it.map(([n, c]) => { const s = document.createElement('span'), i = document.createElement('i'); i.style.background = c; s.append(i, n); return s; }));
 });
+/* Concentración: cuánto suman los cuatro bancos más grandes, mes a mes. No depende del banco elegido. */
+let concDe, conc;
+const desdeAnio = (l) => { const a = dash.params().anios ?? 5; if (!a) return l; if (a > 1900) return l.filter((r) => r.fecha >= a + '-01'); const u = l.at(-1).fecha, d = (+u.slice(0, 4) - a) + u.slice(4); return l.filter((r) => r.fecha >= d); };
+const concentracion = () => {
+  const p = dash.data('panel').data; if (concDe === p) return conc; concDe = p;
+  const vida = d3.rollups(p.filter((r) => r.banco !== '999' && r.coloc > 0), (R) => d3.extent(R, (r) => r.fecha), (r) => r.banco).map((x) => x[1]);   /* un banco cuenta desde su primer hasta su último mes con créditos */
+  return conc = d3.groups(p.filter((r) => r.banco !== '999'), (r) => r.fecha).map(([f, R]) => { const o = {fecha: f, n: vida.filter(([i, z]) => i <= f && f <= z).length}; for (const k of ['coloc', 'com', 'viv', 'con']) { const v = R.map((r) => Math.max(0, r[k] || 0)).sort((a, b) => b - a), t = d3.sum(v); o['c4_' + k] = t ? d3.sum(v.slice(0, 4)) / t * 100 : null; } return o; }).sort((a, b) => a.fecha < b.fecha ? -1 : 1);
+};
 dash.draw('g', (el) => {
   if (!listo(el, 'panel')) return;
-  const cmp = compara() ? CMP[el.dataset.g] : null; if (cmp?.tab) { tablaCmp(el, cmp); return; }
+  const cmp = compara() && !G[el.dataset.g].fija ? CMP[el.dataset.g] : null; if (cmp?.tab) { tablaCmp(el, cmp); return; }
   const g = cmp || G[el.dataset.g], b = elegido(), div = real ? 1 : g.div || 1, d = real && g.dR != null ? g.dR : g.d ?? 1;
-  let base = serie(cmp ? '999' : b, g.todo) || []; if (g.corta) base = base.filter((r) => r.fecha >= g.corta);
+  let base = g.fija ? desdeAnio(concentracion()) : serie(cmp ? '999' : b, g.todo) || []; if (g.corta) base = base.filter((r) => r.fecha >= g.corta);
   if (g.fin) base = base.filter((r) => r[g.fin] != null);
   const mk = (rows, k, n, c, w) => ({n, c, w, p: rows.map((r) => ({f: r.fecha, x: fecha(r.fecha), v: r[k] == null ? null : r[k] / div}))});
   let S;
@@ -319,6 +329,6 @@ document.querySelectorAll('#tabla-bancos th').forEach((th) => th.querySelectorAl
   dash.draw('tabla');
 })));
 /* Lo que usa detalle.js para dibujar con el mismo estilo. */
-dash.util = {N, plata, mesTxt, fecha, C, RAYA, ranura, lista, elegido, compara, nombreDe, tono, raya, serie, vacio, listo, tip, ubica, lineasTip, ejes, ultimos, esReal: () => real};
+dash.util = {N, plata, mesTxt, fecha, C, RAYA, ranura, lista, elegido, compara, nombreDe, tono, raya, serie, vacio, listo, tip, ubica, lineasTip, ejes, ultimos, toca, esReal: () => real};
 })();
 if (document.getElementById('evolucion')) dash.iniciar('datos/panel_bancos.json');

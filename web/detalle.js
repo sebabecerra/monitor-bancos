@@ -1,6 +1,6 @@
-/* Crédito por sector y región, y mora por comuna. Cada página usa un solo archivo, que arma codigo/detalle.py. */
+/* Crédito por sector y región, mora por comuna, riesgo climático y sucursales. Cada página usa un solo archivo, que arma codigo/detalle.py. */
 (() => {
-const {N, plata, mesTxt, fecha, C, RAYA, ranura, lista, elegido, compara, nombreDe, tono, raya, serie, vacio, listo, tip, ubica, lineasTip, ejes, esReal} = dash.util;
+const {N, plata, mesTxt, fecha, C, RAYA, ranura, lista, elegido, compara, nombreDe, tono, raya, serie, vacio, listo, tip, ubica, lineasTip, ejes, ultimos, toca, esReal} = dash.util;
 const GRIS = 'var(--cds-chart-muted)', SEC = {r: '', s: 'Agricultura y ganadería'}, COM = {r: '', c: '', o: 'alta'};
 const HOGAR = ['Consumo', 'Vivienda'], MINIMO = 5000;   /* deuda mínima para entrar a la lista, en millones de pesos */
 const bancos = () => compara() ? [...lista(), '999'] : elegido() === '999' ? ['999'] : [elegido(), '999'];
@@ -29,11 +29,11 @@ function lineas(el, S, P, u, d, etiqueta) {
   }).on('pointerleave', () => { g.style('display', 'none'); t.style('display', 'none'); });
 }
 /* Barras horizontales. Con un banco, la raya clara es el sistema; al comparar, hay un punto por banco. */
-function barras(el, F, {d, elegida, alTocar, etiqueta, alto = 380}) {
+function barras(el, F, {d, elegida, alTocar, etiqueta, alto = 380, u = '%', B = bancos()}) {
   el.replaceChildren(); if (!F.length) return vacio(el, 'No hay datos para esta selección.');
-  const W = el.clientWidth, h = Math.max(17, Math.min(34, alto / F.length)), H = h * F.length, B = bancos(), t = tip(el), largo = W < 420 ? 20 : 34;
+  const W = el.clientWidth, h = Math.max(17, Math.min(34, alto / F.length)), H = h * F.length, t = tip(el), largo = W < 420 ? 20 : 34;
   const svg = d3.select(el).insert('svg', 'div').attr('width', W).attr('height', H).attr('role', 'group').attr('aria-label', etiqueta);
-  const g = svg.selectAll('g').data(F).join('g').attr('class', 'mb-barra').attr('transform', (_, i) => `translate(0,${i * h})`).attr('tabindex', 0).attr('role', 'button').attr('aria-pressed', (f) => String(f.k === elegida)).attr('aria-label', (f) => f.n + ': ' + B.map((b) => nombreDe(b) + ' ' + N(f.v[b], d) + '%').join(', '));
+  const g = svg.selectAll('g').data(F).join('g').attr('class', 'mb-barra').attr('transform', (_, i) => `translate(0,${i * h})`).attr('tabindex', 0).attr('role', 'button').attr('aria-pressed', (f) => String(f.k === elegida)).attr('aria-label', (f) => f.n + ': ' + B.map((b) => nombreDe(b) + ' ' + N(f.v[b], d) + u).join(', '));
   const lab = g.append('text').attr('y', h / 2).attr('dy', '.32em').text((f) => f.n.length > largo ? f.n.slice(0, largo - 1) + '…' : f.n).style('fill', (f) => f.k === elegida ? 'var(--color-fg)' : null).style('font-weight', (f) => f.k === elegida ? 600 : null);
   const L = d3.max(lab.nodes(), (n) => n.getComputedTextLength()) + 10, x = d3.scaleLinear([0, d3.max(F, (f) => d3.max(B, (b) => f.v[b])) || 1], [0, Math.max(20, W - L - 54)]);
   if (compara()) {
@@ -42,14 +42,30 @@ function barras(el, F, {d, elegida, alTocar, etiqueta, alto = 380}) {
   } else {
     const b = elegido();
     g.append('rect').attr('x', L).attr('y', h * .18).attr('height', h * .64).attr('width', (f) => f.v[b] ? Math.max(1, x(f.v[b])) : 0).attr('rx', 2).style('fill', C[0]).style('fill-opacity', (f) => !elegida || f.k === elegida ? 1 : .55);
-    if (b !== '999') g.filter((f) => f.v['999'] != null).append('line').attr('x1', (f) => L + x(f.v['999'])).attr('x2', (f) => L + x(f.v['999'])).attr('y1', h * .08).attr('y2', h * .92).style('stroke', 'var(--color-fg)').style('stroke-width', 2);
-    g.append('text').attr('x', W).attr('text-anchor', 'end').attr('y', h / 2).attr('dy', '.32em').text((f) => N(f.v[b], d) + '%').style('fill', 'var(--color-fg)');
+    if (B.length > 1) g.filter((f) => f.v['999'] != null).append('line').attr('x1', (f) => L + x(f.v['999'])).attr('x2', (f) => L + x(f.v['999'])).attr('y1', h * .08).attr('y2', h * .92).style('stroke', 'var(--color-fg)').style('stroke-width', 2);
+    g.append('text').attr('x', W).attr('text-anchor', 'end').attr('y', h / 2).attr('dy', '.32em').text((f) => N(f.v[b], d) + u).style('fill', 'var(--color-fg)');
   }
   g.append('rect').attr('width', W).attr('height', h).style('fill', 'transparent');
-  const ir = (f) => alTocar(f.k);
+  const ir = (f) => alTocar?.(f.k);
+  if (!alTocar) g.attr('class', null).attr('tabindex', null).attr('role', 'img').attr('aria-pressed', null);
   g.on('click', (_, f) => ir(f)).on('keydown', (ev, f) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ir(f); } })
-    .on('pointermove', (ev, f) => { const [px, py] = d3.pointer(ev, el); lineasTip(t, f.n, [...B.map((b) => ({n: nombreDe(b), c: !compara() && b === '999' && B.length > 1 ? 'var(--color-fg)' : color(b), v: N(f.v[b], d) + '%'})), ...(f.extra || [])]); ubica(t, el, px, Math.min(py + 10, H - 70)); }).on('pointerleave', () => t.style('display', 'none'));
+    .on('pointermove', (ev, f) => { const [px, py] = d3.pointer(ev, el); lineasTip(t, f.n, [...B.map((b) => ({n: nombreDe(b), c: !compara() && b === '999' && B.length > 1 ? 'var(--color-fg)' : color(b), v: N(f.v[b], d) + u})), ...(f.extra || [])]); ubica(t, el, px, Math.min(py + 10, H - 70)); }).on('pointerleave', () => t.style('display', 'none'));
 }
+/* Barras de un solo valor: F = [{k, n, v, c (color), nota, extra}]. */
+function lista1(el, F, {d, u = '%', etiqueta, alTocar, elegida, alto = 380}) {
+  el.replaceChildren(); if (!F.length) return vacio(el, 'No hay datos para esta selección.');
+  const W = el.clientWidth, h = Math.max(17, Math.min(34, alto / F.length)), H = h * F.length, t = tip(el), largo = W < 420 ? 20 : 34;
+  const svg = d3.select(el).insert('svg', 'div').attr('width', W).attr('height', H).attr('role', alTocar ? 'group' : 'img').attr('aria-label', etiqueta + (alTocar ? '' : ': ' + F.map((f) => f.n + ' ' + N(f.v, d) + u).join(', ')));
+  const g = svg.selectAll('g').data(F).join('g').attr('class', alTocar ? 'mb-barra' : null).attr('transform', (_, i) => `translate(0,${i * h})`);
+  const lab = g.append('text').attr('y', h / 2).attr('dy', '.32em').text((f) => f.n.length > largo ? f.n.slice(0, largo - 1) + '…' : f.n).style('fill', (f) => f.k === elegida ? 'var(--color-fg)' : null);
+  const L = d3.max(lab.nodes(), (n) => n.getComputedTextLength()) + 10, x = d3.scaleLinear([0, d3.max(F, (f) => Math.abs(f.v)) || 1], [0, Math.max(20, W - L - 54)]);
+  g.append('rect').attr('x', L).attr('y', h * .18).attr('height', h * .64).attr('width', (f) => f.v ? Math.max(1, x(Math.abs(f.v))) : 0).attr('rx', 2).style('fill', (f) => f.c || C[0]);
+  g.append('text').attr('x', W).attr('text-anchor', 'end').attr('y', h / 2).attr('dy', '.32em').text((f) => N(f.v, d) + u).style('fill', 'var(--color-fg)');
+  g.append('rect').attr('width', W).attr('height', h).style('fill', 'transparent').on('pointermove', (ev, f) => { const [px, py] = d3.pointer(ev, el); lineasTip(t, f.n, [{n: f.que || etiqueta, v: N(f.v, d) + u}, ...(f.extra || [])]); ubica(t, el, px, Math.min(py + 10, H - 70)); }).on('pointerleave', () => t.style('display', 'none'));
+  if (alTocar) g.attr('tabindex', 0).attr('role', 'button').attr('aria-label', (f) => f.n + ': ' + N(f.v, d) + u).on('click', (_, f) => alTocar(f.k)).on('keydown', (ev, f) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); alTocar(f.k); } });
+}
+/* Color de un banco en una lista de bancos: los elegidos, con su color; el sistema, blanco. */
+const enLista = (b) => b === '999' ? 'var(--color-fg)' : compara() ? (lista().includes(b) ? tono(b) : GRIS) : elegido() === '999' || elegido() === b ? C[0] : GRIS;
 const redibuja = (...k) => k.forEach((x) => dash.draw(x));
 const deSector = () => redibuja('selregion', 'selsector', 'dtit', 'dsub', 'dleg', 'barsector', 'barregion', 'evsector');
 const deComuna = () => redibuja('selregc', 'selcomuna', 'ordcom', 'dtit', 'dsub', 'dleg', 'rankcom', 'evcom');
@@ -106,6 +122,87 @@ dash.draw('evcom', (el) => {
   lineas(el, S, P, '%', 2, 'Mora de 90 días o más, ' + lugar(D));
 });
 
+/* ---------- Riesgo climático ---------- */
+const CLI = {a: 'fuego', g: 'agro'}, AM = {fuego: 1, seco: 2}, GR = {agro: 1, tran: 2};
+const NGR = {agro: 'agro, forestal y pesca', tran: 'sectores de transición'};
+const expuesta = (c) => c[1 + AM[CLI.a]];
+const deClima = () => redibuja('selamenaza', 'selgrupo', 'dtit', 'dsub', 'dleg', 'rankclima', 'evclima', 'comclima', 'sevclima', 'ranksec', 'evsec', 'regsec', 'detsec');
+const boton = (op, ver, pon) => (el) => el.replaceChildren(...op.map(([k, n]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.setAttribute('aria-pressed', String(k === ver())); b.onclick = () => { pon(k); deClima(); [...el.children].find((x) => x.getAttribute('aria-pressed') === 'true')?.focus(); }; return b; }));
+dash.draw('selamenaza', boton([['fuego', 'Incendios'], ['seco', 'Sequía']], () => CLI.a, (k) => { CLI.a = k; }));
+dash.draw('selgrupo', boton([['agro', 'Agro, forestal y pesca'], ['tran', 'Transición']], () => CLI.g, (k) => { CLI.g = k; }));
+/* Bancos con al menos 1% del total, ordenados por su parte expuesta. M = {banco: [total, parte 1, parte 2]} */
+function rankBancos(el, M, j, que) {
+  const T = M['999'][0].at(-1), F = Object.entries(M).filter(([, x]) => x[0].at(-1) >= T * .01).map(([b, x]) => ({k: b, n: nombreDe(b), v: pct(x[j].at(-1), x[0].at(-1)), c: enLista(b), que, extra: [{n: 'Monto', v: monto(x[j].at(-1), que === 'De su deuda' ? datos('clima').periodos.at(-1) : datos('clima').trimestres.at(-1))}]})).sort((a, b) => b.v - a.v);
+  lista1(el, F, {d: 1, etiqueta: que, alTocar: (b) => b === '999' ? dash.setParams({banco: '999'}) : toca(b)});
+}
+const evClima = (el, M, P0, j, etiqueta) => {
+  const i0 = P0.findIndex((p) => p >= desde(P0)), P = P0.slice(i0);
+  lineas(el, [...bancos()].reverse().filter((b) => M[b]).map((b) => ({n: nombreDe(b), c: color(b), raya: trazo(b), p: P.map((_, i) => pct(M[b][j][i0 + i], M[b][0][i0 + i]))})), P, '%', 1, etiqueta);
+};
+const climaOk = (el) => listo(el, 'clima') && listo(el, 'panel') && datos('clima');
+dash.draw('rankclima', (el) => { const D = climaOk(el); if (D) rankBancos(el, D.deuda, AM[CLI.a], 'De su deuda'); });
+dash.draw('evclima', (el) => { const D = climaOk(el); if (D) evClima(el, D.deuda, D.periodos, AM[CLI.a], 'Deuda en comunas expuestas'); });
+dash.draw('comclima', (el) => {
+  const D = climaOk(el); if (!D) return;
+  const B = bancos(), guia = compara() ? '999' : elegido(), f = D.periodos.at(-1), m = {}, q = {};
+  for (const [b, c, d, x] of D.actual) for (const k of b === '999' ? [b] : [b, '999']) { (m[k] ??= {})[c] = (m[k][c] || 0) + d; (q[k] ??= {})[c] = (q[k][c] || 0) + x; }
+  const F = D.comunas.map((c, i) => ({k: String(i), n: c[0], c, i})).filter((x) => expuesta(x.c) && m[guia]?.[x.i]).map((x) => ({...x, v: Object.fromEntries(B.map((b) => [b, pct(m[b]?.[x.i] || 0, D.deuda[b]?.[0].at(-1))])), extra: [{n: 'Deuda' + (guia === '999' && B.length > 1 ? ' del sistema' : ''), v: monto(m[guia][x.i], f)}, {n: 'Mora de 90 días o más', v: N(pct(q[guia][x.i], m[guia][x.i]), 2) + '%'}, {n: 'Región', v: D.regiones[x.c[1]]}]}));
+  F.sort((a, b) => b.v[guia] - a.v[guia]);
+  barras(el, F.slice(0, 15), {d: 2, etiqueta: 'Peso de cada comuna expuesta en la deuda', alTocar: null});
+});
+dash.draw('sevclima', (el) => {
+  const D = climaOk(el); if (!D) return;
+  const fuego = CLI.a === 'fuego', F = D.comunas.filter(expuesta).map((c) => ({k: c[0], n: c[0], v: fuego ? c[4] : c[6], c: GRIS, extra: [...(fuego ? [{n: 'Temporada', v: c[5]}] : []), {n: 'Región', v: D.regiones[c[1]]}]})).sort((a, b) => b.v - a.v).slice(0, 15);
+  lista1(el, F, {d: fuego ? 0 : 1, u: fuego ? '%' : '', etiqueta: fuego ? 'Superficie quemada' : 'Aumento'});
+});
+dash.draw('ranksec', (el) => { const D = climaOk(el); if (D) rankBancos(el, D.credito, GR[CLI.g], 'Del crédito comercial'); });
+dash.draw('evsec', (el) => { const D = climaOk(el); if (D) evClima(el, D.credito, D.trimestres, GR[CLI.g], 'Crédito a ' + NGR[CLI.g]); });
+dash.draw('regsec', (el) => {
+  const D = climaOk(el); if (!D) return;
+  const B = bancos(), j = 2 + GR[CLI.g], guia = compara() ? '999' : elegido(), R = Object.fromEntries(D.region.map((r) => [r[0] + '|' + r[1], r]));
+  const F = D.regiones.map((n, i) => ({k: String(i), n, v: Object.fromEntries(B.map((b) => { const r = R[b + '|' + i]; return [b, r ? pct(r[j], r[2]) : null]; })), extra: [{n: 'Monto' + (guia === '999' && B.length > 1 ? ' del sistema' : ''), v: monto(R[guia + '|' + i]?.[j] || 0, D.trimestres.at(-1))}]}));
+  F.sort((a, b) => (b.v[guia] || 0) - (a.v[guia] || 0));
+  barras(el, F, {d: 1, etiqueta: 'Parte del crédito comercial de cada región', alto: 400, alTocar: null});
+});
+dash.draw('detsec', (el) => {
+  const D = climaOk(el); if (!D) return;
+  const B = bancos(), guia = compara() ? '999' : elegido(), R = Object.fromEntries(D.sector.map(([b, s, x]) => [b + '|' + s, x]));
+  const F = D.grupos[CLI.g].map((n) => ({k: n, n, v: Object.fromEntries(B.map((b) => [b, pct(R[b + '|' + n] || 0, D.credito[b]?.[0].at(-1))])), extra: [{n: 'Monto' + (guia === '999' && B.length > 1 ? ' del sistema' : ''), v: monto(R[guia + '|' + n] || 0, D.trimestres.at(-1))}]}));
+  F.sort((a, b) => (b.v[guia] || 0) - (a.v[guia] || 0));
+  barras(el, F, {d: 1, etiqueta: 'Peso de cada sector en el crédito comercial', alto: 400, alTocar: null});
+});
+
+/* ---------- Sucursales ---------- */
+const SUC = {r: '', c: ''}, deSuc = () => redibuja('selregs', 'selcoms', 'dtit', 'dsub', 'dleg', 'colsuc', 'evsuc', 'evper', 'ranksuc', 'cambiosuc', 'tablasuc');
+const enSuc = (D) => (s) => SUC.c !== '' ? s[1] === +SUC.c : SUC.r === '' || D.comunas[s[1]][1] === +SUC.r;
+const lugarS = (D) => SUC.c !== '' ? D.comunas[+SUC.c][0] : SUC.r !== '' ? 'región de ' + D.regiones[+SUC.r] : 'todo Chile';
+const red = (D, b, j, ok) => { const o = D.periodos.map(() => 0); for (const s of D.series) if ((b === '999' || s[0] === b) && ok(s)) s[j].forEach((v, i) => { o[i] += v; }); return o; };
+const sucOk = (el) => listo(el, 'sucursales') && listo(el, 'panel') && datos('sucursales');
+const bancosS = () => compara() ? lista() : [elegido()];   /* sin el sistema: su cantidad aplastaría la de un banco */
+const inicioS = (D) => Math.max(0, D.periodos.findIndex((p) => p.slice(0, 4) >= desde(D.periodos).slice(0, 4)));
+dash.draw('selregs', (el) => { const D = datos('sucursales'); if (D) opciones(el, [['', 'Todo Chile'], ...D.regiones.map((r, i) => [String(i), r])], SUC.r, (v) => { SUC.r = v; SUC.c = ''; deSuc(); }); });
+dash.draw('selcoms', (el) => { const D = datos('sucursales'); if (D) opciones(el, [['', 'Todas las comunas'], ...D.comunas.map(([n, r], i) => [String(i), n, r]).filter((c) => SUC.r === '' || c[2] === +SUC.r).sort((a, b) => a[1].localeCompare(b[1], 'es'))], SUC.c, (v) => { SUC.c = v; deSuc(); }); });
+const evRed = (j, que) => (el) => { const D = sucOk(el); if (!D) return; const i0 = inicioS(D), P = D.periodos.slice(i0); lineas(el, bancosS().map((b) => ({n: nombreDe(b), c: color(b), raya: trazo(b), p: red(D, b, j, enSuc(D)).slice(i0)})), P, '', 0, que + ', ' + lugarS(D)); };
+dash.draw('evsuc', evRed(2, 'Sucursales')); dash.draw('evper', evRed(3, 'Personas'));
+const porComuna = (D, i) => { const B = bancosS(), m = D.comunas.map(() => Object.fromEntries(B.map((b) => [b, 0]))); for (const s of D.series) for (const b of B) if (b === '999' || s[0] === b) m[s[1]][b] += s[2][i]; return m; };
+const enReg = (c) => SUC.r === '' || c.r === +SUC.r;
+dash.draw('ranksuc', (el) => {
+  const D = sucOk(el); if (!D) return; const B = bancosS(), v = porComuna(D, D.periodos.length - 1), t = (o) => d3.sum(B, (b) => o[b]);
+  const F = D.comunas.map(([n, r], i) => ({k: String(i), n, r, v: v[i], extra: [{n: 'Región', v: D.regiones[r]}]})).filter((c) => enReg(c) && t(c.v) > 0).sort((a, b) => t(b.v) - t(a.v)).slice(0, 15);
+  barras(el, F, {d: 0, u: '', B, elegida: SUC.c, etiqueta: 'Sucursales por comuna', alTocar: (k) => { SUC.c = SUC.c === k ? '' : k; deSuc(); }});
+});
+dash.draw('cambiosuc', (el) => {
+  const D = sucOk(el); if (!D) return; const B = bancosS(), i0 = inicioS(D), a = porComuna(D, i0), z = porComuna(D, D.periodos.length - 1), t = (o) => d3.sum(B, (b) => o[b]);
+  const F = D.comunas.map(([n, r], i) => ({k: String(i), n, r, v: Object.fromEntries(B.map((b) => [b, Math.max(0, a[i][b] - z[i][b])])), extra: compara() ? [] : [{n: 'Antes', v: N(a[i][B[0]], 0)}, {n: 'Hoy', v: N(z[i][B[0]], 0)}]})).filter((c) => enReg(c) && t(c.v) > 0).sort((p, q) => t(q.v) - t(p.v)).slice(0, 15);
+  if (!F.length) return vacio(el, 'No hay comunas con menos sucursales en este período.');
+  barras(el, F, {d: 0, u: '', B, elegida: SUC.c, etiqueta: 'Sucursales menos por comuna', alTocar: (k) => { SUC.c = SUC.c === k ? '' : k; deSuc(); }});
+});
+dash.draw('colsuc', (el) => { const D = datos('sucursales'); el.textContent = D ? 'Sucursales en ' + D.periodos[inicioS(D)].slice(0, 4) : ''; });
+dash.draw('tablasuc', (el) => {
+  const D = datos('sucursales'); if (!D || dash.data('panel').status !== 'ok') return; const i0 = inicioS(D), ok = enSuc(D), T = [...Object.keys(D.nombres), '999'].map((b) => { const s = red(D, b, 2, ok), p = red(D, b, 3, ok); return {b, n: b === '999' ? 'Sistema bancario' : D.nombres[b], a: s[i0], z: s.at(-1), p: p.at(-1)}; }).filter((r) => r.a || r.z).sort((x, y) => x.b === '999' ? 1 : y.b === '999' ? -1 : y.z - x.z);
+  el.replaceChildren(...T.map((r) => { const tr = document.createElement('tr'); if (r.b === '999') tr.className = 't'; [r.n, N(r.a, 0), N(r.z, 0), (r.z > r.a ? '+' : '') + N(r.z - r.a, 0), N(r.p, 0), r.z ? N(r.p / r.z, 0) : '—'].forEach((x) => { const td = document.createElement('td'); td.textContent = x; tr.append(td); }); return tr; }));
+});
+
 /* ---------- Textos ---------- */
 const quien = () => compara() ? 'de cada banco' : elegido() === '999' ? 'del sistema bancario' : 'de ' + nombreDe(elegido());
 const TX = {
@@ -113,15 +210,29 @@ const TX = {
   barregion: ['sectores', () => SEC.s === '' ? 'Dónde está el crédito comercial' : `Peso por región: ${SEC.s}`, () => SEC.s === '' ? `% del crédito comercial ${quien()} en cada región. Toca una región para verla` : `% del crédito ${HOGAR.includes(SEC.s) ? 'total' : 'comercial'} de cada región. Toca una región para verla`],
   evsector: ['sectores', () => SEC.s === '' ? 'Peso del crédito comercial en el tiempo' : `${SEC.s}: su peso en el tiempo`, () => `% del ${SEC.s === '' || HOGAR.includes(SEC.s) ? 'crédito total' : 'crédito comercial'} en ${donde()}. Desde agosto de 2012`],
   rankcom: ['comunas', () => ({alta: 'Comunas con más mora', baja: 'Comunas con menos mora', deuda: 'Mora en las comunas con más deuda'})[COM.o], () => `Deuda con 90 días o más de atraso, % de la deuda de la comuna. Solo comunas con $5 mil millones o más de deuda${compara() ? ' en el sistema' : ''}. Toca una para seguirla`],
-  evcom: ['comunas', (D) => 'Mora en el tiempo: ' + lugar(D), () => 'Deuda con 90 días o más de atraso, % de la deuda. Desde 2008']
+  evcom: ['comunas', (D) => 'Mora en el tiempo: ' + lugar(D), () => 'Deuda con 90 días o más de atraso, % de la deuda. Desde 2008'],
+  rankclima: ['clima', () => CLI.a === 'fuego' ? 'Deuda en comunas con un gran incendio' : 'Deuda en comunas donde más sube la sequía', () => '% de la deuda de cada banco. Bancos con al menos 1% del total. Toca uno para seguirlo'],
+  evclima: ['clima', () => 'Cómo ha cambiado esa parte', () => `% de la deuda en las mismas ${datos('clima').expuestas[CLI.a]} comunas. Desde 2008`],
+  comclima: ['clima', () => 'En qué comunas expuestas está la deuda', () => `% de toda la deuda ${quien()}. Las 15 que más pesan`],
+  sevclima: ['clima', () => CLI.a === 'fuego' ? 'Las comunas más quemadas' : 'Las comunas donde más sube la sequía', (D) => CLI.a === 'fuego' ? 'Superficie quemada en su peor temporada, %. De 2014-2015 a 2023-2024. El incendio se anota entero en la comuna donde partió' : 'Aumento de los períodos de sequía hacia 2035-2065, puntos del índice de ARClim'],
+  ranksec: ['clima', () => CLI.g === 'agro' ? 'Quién presta más a agro, forestal y pesca' : 'Quién presta más a sectores de transición', () => '% del crédito comercial de cada banco. Bancos con al menos 1% del total. Toca uno para seguirlo'],
+  evsec: ['clima', () => CLI.g === 'agro' ? 'Agro, forestal y pesca en el tiempo' : 'Transición en el tiempo', () => `% del crédito comercial ${quien()}. Desde agosto de 2012`],
+  regsec: ['clima', () => 'En qué regiones pesa más', () => `${CLI.g === 'agro' ? 'Agro, forestal y pesca' : 'Transición'}, % del crédito comercial ${quien()} en cada región`],
+  detsec: ['clima', () => 'Qué sectores hay dentro', () => `% del crédito comercial ${quien()}`],
+  evsuc: ['sucursales', (D) => 'Sucursales: ' + lugarS(D), () => `Número de sucursales ${quien()}, a diciembre de cada año`],
+  evper: ['sucursales', (D) => 'Personas que trabajan en el banco: ' + lugarS(D), () => `Número de personas ${quien()}, a diciembre de cada año`],
+  ranksuc: ['sucursales', () => 'Dónde hay más sucursales', (D) => `Número de sucursales ${quien()}, ${mesTxt(D.periodos.at(-1))}. Toca una comuna para seguirla`],
+  cambiosuc: ['sucursales', () => 'Dónde cerraron más', (D) => `Sucursales menos ${quien()} que en ${mesTxt(D.periodos[inicioS(D)])}. Toca una comuna para seguirla`],
+  tablasuc: ['sucursales', (D) => 'Bancos en ' + lugarS(D), (D) => `Comparación entre ${mesTxt(D.periodos[inicioS(D)])} y ${mesTxt(D.periodos.at(-1))}`]
 };
 const texto = (j) => (el) => { const [id, ...f] = TX[el.dataset.g], D = datos(id); el.textContent = D ? f[j](D) : ''; };
 dash.draw('dtit', texto(0)); dash.draw('dsub', texto(1));
-dash.draw('dnota', (el) => { const D = datos(el.dataset.g); el.textContent = !D ? '' : el.dataset.g === 'sectores' ? `Datos de ${mesTxt(D.periodos.at(-1))}. Fuente: CMF, colocaciones por actividad económica y región.` : `Datos de ${mesTxt(D.periodos.at(-1))}. Mide distinto que la mora de la página Bancos y su nivel es más bajo. La deuda puede estar registrada en la oficina del banco y no donde vive el deudor. Fuente: CMF, morosidad por comuna.`; });
+dash.draw('dnota', (el) => { const D = datos(el.dataset.g); const g = el.dataset.g; if (g === 'climasec') { const X = datos('clima'); el.textContent = X ? `Datos de ${mesTxt(X.trimestres.at(-1))}. Fuente: CMF, colocaciones por actividad económica y región.` : ''; return; }
+  el.textContent = !D ? '' : g === 'clima' ? `Deuda de ${mesTxt(D.periodos.at(-1))}. Muestra dónde está la deuda, no cuánto se perdería. Fuente: CMF, morosidad por comuna; CONAF, incendios; ARClim, sequía.` : g === 'sucursales' ? `Datos hasta ${mesTxt(D.periodos.at(-1))}. Fuente: CMF, número de sucursales y personas por comuna.` : g === 'sectores' ? `Datos de ${mesTxt(D.periodos.at(-1))}. Fuente: CMF, colocaciones por actividad económica y región.` : `Datos de ${mesTxt(D.periodos.at(-1))}. Mide distinto que la mora de la página Bancos y su nivel es más bajo. La deuda puede estar registrada en la oficina del banco y no donde vive el deudor. Fuente: CMF, morosidad por comuna.`; });
 dash.draw('dleg', (el) => {
-  const barra = el.dataset.g.startsWith('bar') || el.dataset.g === 'rankcom';
-  if (dash.data('panel').status !== 'ok' || !compara() && elegido() === '999') { el.replaceChildren(); return; }
-  el.replaceChildren(...bancos().map((b) => { const s = document.createElement('span'); if (compara()) s.append(raya(b)); else { const i = document.createElement('i'); i.style.background = barra && b === '999' ? 'var(--color-fg)' : color(b); if (barra && b === '999') i.style.width = '3px'; s.append(i); } s.append(nombreDe(b)); return s; }));
+  const barra = el.dataset.g.startsWith('bar') || ['rankcom', 'comclima', 'regsec', 'detsec'].includes(el.dataset.g), sinSis = document.body.dataset.pagina === 'sucursales';
+  if (dash.data('panel').status !== 'ok' || !compara() && (sinSis || elegido() === '999')) { el.replaceChildren(); return; }
+  el.replaceChildren(...(sinSis ? lista() : bancos()).map((b) => { const s = document.createElement('span'); if (compara()) s.append(raya(b)); else { const i = document.createElement('i'); i.style.background = barra && b === '999' ? 'var(--color-fg)' : color(b); if (barra && b === '999') i.style.width = '3px'; s.append(i); } s.append(nombreDe(b)); return s; }));
 });
 
 /* Estas series no parten antes de 2008: "Desde 1998" en la otra página equivale aquí a toda la serie. */

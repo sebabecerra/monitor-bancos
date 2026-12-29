@@ -1,5 +1,7 @@
-"""Arma sectores.json y comunas.json, los datos de sectores.html y comunas.html.
-Entradas (bancos/data/processed/clima): credito_sector_region_banco.csv.gz y mora_comuna_banco.csv.gz, bajados del sitio de la CMF.
+"""Arma sectores.json, comunas.json, clima.json y sucursales.json, los datos de esas cuatro páginas.
+Entradas (bancos/data/processed/clima):
+  credito_sector_region_banco.csv.gz, mora_comuna_banco.csv.gz y sucursales_comuna_banco.csv.gz, del sitio de la CMF
+  incendios_comuna.csv (CONAF), clima_comuna.csv (ARClim) y area_comuna.csv (superficie aproximada, km2)
 Montos en millones de pesos nominales. Cada serie va como [clave, posición del primer período, valores].
 Los nombres de los bancos y la UF salen de panel_bancos.json, que debe estar en la carpeta de salida.
 Uso: python detalle.py [carpeta clima] [carpeta de salida]"""
@@ -8,7 +10,7 @@ from pathlib import Path
 import pandas as pd
 E = Path(sys.argv[1] if len(sys.argv) > 1 else Path.home()/"Library/CloudStorage/Dropbox/bancos/data/processed/clima").expanduser()
 S = Path(sys.argv[2]) if len(sys.argv) > 2 else Path(__file__).resolve().parent.parent/"datos"
-BANCO = {"Banco BTG Pactual Chile":"059","Banco Bice":"028","Banco Bilbao Vizcaya Argentaria. Chile":"504","Banco Consorcio":"055","Banco Do Brasil S.A.":"017","Banco Falabella":"051","Banco Internacional":"009","Banco Itaú Chile":"039","Banco Itaú Chile (*)":"039","Banco Paris":"057","Banco Penta":"056","Banco Ripley":"053","Banco Santander-Chile":"037","Banco Security":"049","Banco de Chile":"001","Banco de Crédito e Inversiones":"016","Banco de Credito e Inversiones":"016","Banco de la Nacion Argentina":"043","Banco del Estado de Chile":"012","Bank of China, Agencia en Chile":"061","Bank of China":"061","China Construction Bank, Agencia en Chile":"060","China Construction Bank":"060","Corpbanca":"027","Deutsche Bank":"052","Dnb Bank Asa":"058","HSBC Bank (Chile)":"031","Hsbc Bank (Chile)":"031","JP Morgan Chase Bank, N.A.":"041","Jp Morgan Chase Bank. N. A.":"041","Rabobank Chile":"054","Scotiabank Chile":"014","Tanner Banco Digital":"062","Tenpo Bank Chile":"063","The Bank Of Tokyo-Mitsubishi Ufj. Ltd":"045",
+BANCO = {"Banco BTG Pactual Chile":"059","Banco Bice":"028","Banco Bilbao Vizcaya Argentaria. Chile":"504","Banco Consorcio":"055","Banco Do Brasil S.A.":"017","Banco Falabella":"051","Banco Internacional":"009","Banco Itaú Chile":"039","Banco Itaú Chile (*)":"039","Banco Itaú-Corpbanca":"039","Banco Itaú – Corpbanca":"039","Banco Paris":"057","Banco Penta":"056","Banco Ripley":"053","Banco Santander-Chile":"037","Banco Security":"049","Banco de Chile":"001","Banco de Crédito e Inversiones":"016","Banco de Credito e Inversiones":"016","Banco de la Nacion Argentina":"043","Banco del Estado de Chile":"012","Bank of China, Agencia en Chile":"061","Bank of China":"061","China Construction Bank, Agencia en Chile":"060","China Construction Bank":"060","Corpbanca":"027","Deutsche Bank":"052","Dnb Bank Asa":"058","HSBC Bank (Chile)":"031","Hsbc Bank (Chile)":"031","JP Morgan Chase Bank, N.A.":"041","Jp Morgan Chase Bank. N. A.":"041","Rabobank Chile":"054","Scotiabank Chile":"014","Tanner Banco Digital":"062","Tenpo Bank Chile":"063","The Bank Of Tokyo-Mitsubishi Ufj. Ltd":"045",
          "Abn Amro Bank (Chile)":"otros","Del Desarrollo":"otros"}   # no están en el monitor: solo suman al sistema
 SECTOR = {"Agricultura y ganadería excepto fruticultura":"Agricultura y ganadería","Fruticultura":"Fruticultura","Silvicultura y extracción de madera":"Silvicultura","Pesca":"Pesca","Explotación de minas y canteras":"Minería","Producción de petróleo crudo y gas natural":"Petróleo y gas","Industria de productos alimenticios, bebidas y tabacos":"Industria de alimentos y bebidas","Industria textil y del cuero":"Industria textil y del cuero","Industria de la madera y muebles":"Industria de la madera","Industria del papel, imprentas y editoriales":"Industria del papel","Industria de productos químicos derivados del petróleo, carbón, caucho y plástico":"Industria química","Fabricación de productos minerales metálicos y no metálicos, maquinarias y equipos":"Industria metálica y maquinaria","Otras industrias manufactureras":"Otras industrias","Electricidad, gas y agua":"Electricidad, gas y agua","Construcción de viviendas":"Construcción de viviendas","Otras obras y construcciones":"Otras construcciones","Comercio al por mayor":"Comercio al por mayor","Comercio al por menor, restaurantes y hoteles":"Comercio minorista y hoteles","Transporte y almacenamiento":"Transporte","Comunicaciones":"Comunicaciones","Establecimientos financieros y de seguros":"Finanzas y seguros","Bienes inmuebles y servicios prestados a empresas":"Inmobiliario y serv. a empresas","Servicios comunales, sociales y personales":"Servicios sociales y personales","Crédito de consumo":"Consumo","Crédito hipotecario para la vivienda":"Vivienda"}
 REGION = ["Arica y Parinacota","Tarapacá","Antofagasta","Atacama","Coquimbo","Valparaíso","Metropolitana","O'Higgins","Maule","Ñuble","Biobío","La Araucanía","Los Ríos","Los Lagos","Aysén","Magallanes"]
@@ -20,7 +22,7 @@ def codigo(t, col, mapa):
     if falta: sys.exit(f"Sin código en {col}: {sorted(falta)}")
     return t[col].map(mapa)
 def region(t):
-    n = t.region.str.replace(r"^Región (Metropolitana)$", r"\1", regex=True).str.replace(r"^Región (de |del )?", "", regex=True).replace(OFICIAL)
+    n = t.region.str.replace(r"^Región (Metropolitana)$", r"\1", regex=True).str.replace(r"^Región ([Dd]e |del )?", "", regex=True).replace(OFICIAL)
     return codigo(t.assign(region=n), "region", {r: i for i, r in enumerate(REGION)})
 def corta(v):
     """Quita los ceros de los extremos y devuelve (inicio, valores)."""
@@ -57,3 +59,48 @@ for (b, c), d, x in zip(g["deuda"].index, g["deuda"].values, g["mora_90_o_mas"].
     q = corta([round(v) for v in d])
     if q: filas.append([b, int(c), q[0], q[1], [num(round(v, 1)) for v in x[q[0]:q[0] + len(q[1])]]])
 escribe("comunas.json", {"periodos": [aamm(p) for p in g["deuda"].columns], "regiones": REGION, "comunas": [[n, int(r)] for n, r in zip(com.comuna, com.r)], "rows": filas_panel(m, "deuda", aamm(g["deuda"].columns[-1])), "series": filas})
+
+# ---------- Riesgo climático ----------
+# Una comuna cuenta como expuesta a incendios si en alguna de las últimas 10 temporadas se quemó al menos 5% de su superficie,
+# y a sequía si está en el quinto de comunas del país donde más suben los períodos de sequía hacia 2035-2065 (ARClim, SSP5-8.5).
+TEMPORADAS, QUEMADO, GRUPO = 10, 5, {
+    "agro": ["Agricultura y ganadería","Fruticultura","Silvicultura","Pesca"],
+    "tran": ["Electricidad, gas y agua","Minería","Petróleo y gas","Industria química","Industria metálica y maquinaria","Industria del papel","Transporte"]}
+inc, cli = pd.read_csv(E/"incendios_comuna.csv"), pd.read_csv(E/"clima_comuna.csv").set_index("cod_comuna")
+area = pd.read_csv(E/"area_comuna.csv").set_index("cod_comuna").km2
+inc = inc[inc.temporada.isin(sorted(inc.temporada.unique())[-TEMPORADAS:])]
+inc = inc.assign(p=(inc.ha_total/inc.cod_comuna.map(area)).clip(upper=100)).sort_values("p").drop_duplicates("cod_comuna", keep="last").set_index("cod_comuna")   # hectáreas/km2 = % de la superficie
+sube = cli.drought_periods_cambio_ssp585; corte = sube.quantile(.8)
+FUEGO, SECO = set(inc[inc.p >= QUEMADO].index), set(sube[sube >= corte].index)
+meses = sorted(m.periodo.unique()); ult = m[m.periodo == meses[-1]]
+def por_banco(t, col, per):
+    w = t.pivot_table(index="b", columns="periodo", values=col, aggfunc="sum", fill_value=0).reindex(columns=per, fill_value=0)
+    w.loc["999"] = w.sum(); return {b: [round(x) for x in v] for b, v in zip(w.index, w.values)}
+tot, fu, se = por_banco(m, "deuda", meses), por_banco(m[m.cod_comuna.isin(FUEGO)], "deuda", meses), por_banco(m[m.cod_comuna.isin(SECO)], "deuda", meses)
+vivos = [b for b in tot if b == "999" or b in NOMBRE]
+cero = [0]*len(meses)
+exp = [c for c in com.cod_comuna if c in FUEGO | SECO]; nom = com.set_index("cod_comuna")
+u = ult[ult.cod_comuna.isin(exp)].groupby(["b","cod_comuna"])[["deuda","mora_90_o_mas"]].sum()
+a["g"] = a["s"].map({sec.index(x): g for g, l in GRUPO.items() for x in l}); neg = a[~a["s"].isin([sec.index("Consumo"), sec.index("Vivienda")])]
+tri = sorted(a.periodo.unique()); com_s = por_banco(neg, "monto_mm", tri); gs = {g: por_banco(neg[neg.g == g], "monto_mm", tri) for g in GRUPO}
+z = neg[neg.periodo == tri[-1]]; z = pd.concat([z, z.assign(b="999")])
+reg = z.groupby(["b","r"]).monto_mm.sum().to_frame("com")
+for g in GRUPO: reg[g] = z[z.g == g].groupby(["b","r"]).monto_mm.sum()
+reg = reg.fillna(0)
+psec = z[z.g.notna()].groupby(["b","s"]).monto_mm.sum()
+escribe("clima.json", {"periodos": [aamm(p) for p in meses], "trimestres": [aamm(p) for p in tri], "regiones": REGION, "temporada": inc.temporada.max(), "corte": round(corte, 1),
+    "expuestas": {"fuego": len(FUEGO), "seco": len(SECO)}, "grupos": GRUPO, "rows": filas_panel(m, "deuda", aamm(meses[-1])),
+    "sector": [[b, sec[s], round(x)] for (b, s), x in psec.items() if b == "999" or b in NOMBRE],
+    "comunas": [[nom.comuna[c], int(nom.r[c]), int(c in FUEGO), int(c in SECO), round(float(inc.p.get(c, 0)), 1), inc.temporada.get(c), round(float(sube[c]), 1)] for c in exp],
+    "deuda": {b: [tot[b], fu.get(b, cero), se.get(b, cero)] for b in vivos},
+    "credito": {b: [com_s[b], *(gs[g].get(b, [0]*len(tri)) for g in GRUPO)] for b in com_s if b == "999" or b in NOMBRE},
+    "actual": [[b, exp.index(c), round(d), num(round(x, 1))] for (b, c), d, x in zip(u.index, u.deuda, u.mora_90_o_mas) if b in NOMBRE and d >= .5],
+    "region": [[b, int(r), *(round(x) for x in v)] for (b, r), v in zip(reg.index, reg.values) if b == "999" or b in NOMBRE]})
+
+# ---------- Sucursales y personas por comuna ----------
+q = pd.read_csv(E/"sucursales_comuna_banco.csv.gz"); q["b"], q["r"] = codigo(q, "banco", BANCO), region(q); q["comuna"] = q.comuna.str.replace(r"\s*\(.*\)", "", regex=True)
+lug = q.sort_values("periodo").drop_duplicates("comuna", keep="last").sort_values(["r","comuna"]); pc = {c: i for i, c in enumerate(lug.comuna)}; q["c"] = q.comuna.map(pc)
+per = sorted(q.periodo.unique()); w = {k: q.pivot_table(index=["b","c"], columns="periodo", values=k, aggfunc="sum", fill_value=0).reindex(columns=per) for k in ("sucursales","personas")}
+f = q[q.periodo == per[-1]]; mes = aamm(per[-1])
+escribe("sucursales.json", {"periodos": [aamm(p) for p in per], "regiones": REGION, "comunas": [[n, int(r)] for n, r in zip(lug.comuna, lug.r)], "nombres": {b: NOMBRE[b] for b in sorted(set(q.b)) if b in NOMBRE},
+    "rows": filas_panel(q.assign(sucursales=q.sucursales.astype(float)), "sucursales", mes), "series": [[b, int(c), [int(x) for x in v], [int(x) for x in y]] for (b, c), v, y in zip(w["sucursales"].index, w["sucursales"].values, w["personas"].values)]})

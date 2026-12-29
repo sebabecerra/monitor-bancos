@@ -113,9 +113,9 @@ mo = pd.DataFrame.from_dict(mora, orient="index")
 t = t.join(mo.drop(columns="vencida"), how="left")
 t["vencida"] = t.vencida.fillna(mo.vencida)
 for c in (*MORA, *SOLO): t[c] = t[c] if c in t else float("nan")
-# Abril y mayo de 2019: el ZIP viene sin mora consolidada. Se usa el índice por cartera (%) del
+# De 2016 a 2018, y en abril y mayo de 2019, el ZIP viene sin mora consolidada. Se usa el índice por cartera (%) del
 # Reporte Mensual de Información Financiera del Sistema Bancario de la CMF, hoja "Mora y Deteriorada".
-for x in pd.read_csv(AQUI/"mora_abr_may_2019.csv", dtype={"banco": str}).itertuples():
+for x in pd.read_csv(AQUI/"mora_reporte_mensual.csv", dtype={"banco": str}).itertuples():
     k = (x.banco, pd.Period(x.fecha, "M"))
     if k in t.index and pd.isna(t.loc[k, "m_tot"]):
         for m, base, pct in (("m_tot","coloc",x.total),("m_com","com",x.comercial),("m_viv","viv",x.vivienda),("m_con","con",x.consumo)):

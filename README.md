@@ -31,24 +31,31 @@ El monitor queda con datos hasta:
   Solvencia              2026-09
   Crecimiento real (UF)  2026-10
 
-✓ Archivo listo para subir a GitHub
+✓ Archivos listos para subir a GitHub
 ```
 
 Que la solvencia quede un mes atrás es normal: la CMF la publica más tarde.
 
 **Revisa que haya aparecido el mes nuevo.** Si no está, la CMF todavía no lo publica: prueba en unos días y no sigas al paso 2.
 
-## Paso 2. Subir el archivo a GitHub
+## Paso 2. Subir los archivos a GitHub
 
 1. Abre https://github.com/sebabecerra/monitor-bancos/upload/main/datos
-2. Arrastra el archivo `Dropbox/bancos/data/processed/monitor/panel_bancos.json`.
+2. Arrastra los cinco archivos `.json` de `Dropbox/bancos/data/processed/monitor`.
 3. Aprieta el botón verde **Commit changes**.
 
 ## Paso 3. Comprobar
 
 Espera unos dos minutos, abre el [monitor](https://sebabecerra.github.io/monitor-bancos/) y recarga con **Cmd + Shift + R**. El texto de arriba debe mostrar el mes nuevo.
 
-**Crédito por sector y mora por comuna no se actualizan con la celda ⭐.** Hay que bajar los archivos nuevos de la CMF a `bancos/data/processed/clima`, correr `python codigo/detalle.py` y subir `datos/sectores.json` y `datos/comunas.json`.
+## Qué se actualiza solo y qué no
+
+| Datos | Cómo se actualizan |
+|---|---|
+| Balances, resultados, mora, solvencia, UF, mora por comuna | Solos, con la celda ⭐ |
+| Sucursales por comuna | La CMF las publica solo en [BEST+](https://best.cmfchile.cl/datos/reportes?filtrar=sucursales), sin enlace directo. Descarga el mes, guárdalo en `bancos/data/raw/sucursales` y corre la celda ⭐ |
+| Crédito por sector y región | También está solo en BEST+. Va en `bancos/data/processed/clima/credito_sector_region_banco.csv.gz` |
+| Incendios (CONAF) y sequía (ARClim) | Una vez al año o menos, a mano, en `bancos/data/processed/clima` |
 
 ## Si algo falla
 
@@ -69,19 +76,19 @@ La clave de la [API de la CMF](https://api.cmfchile.cl/) es gratuita y va solo e
 
 | Archivo | Qué hace |
 |---|---|
-| `index.html`, `sectores.html`, `comunas.html` | Las tres páginas |
+| `index.html`, `sectores.html`, `comunas.html`, `clima.html`, `sucursales.html` | Las cinco páginas |
 | `web/estilo.css` | Colores y diseño |
 | `web/monitor.js` | Los gráficos y las tablas |
 | `web/base.js` | Carga los datos y guarda los filtros |
 | `datos/panel_bancos.json` | Los datos: una fila por banco y mes |
 | `notebooks/CMF_bancos.ipynb` | Descarga los datos de la CMF |
 | `codigo/monitor.py` | Calcula los indicadores y arma `panel_bancos.json` |
-| `web/detalle.js` | Crédito por sector y región, y mora por comuna |
-| `datos/sectores.json`, `datos/comunas.json` | Los datos de esas dos páginas |
-| `codigo/detalle.py` | Arma esos dos archivos con los de `bancos/data/processed/clima` |
-| `codigo/mora_abr_may_2019.csv` | Mora de abril y mayo de 2019, tomada del reporte mensual de la CMF |
+| `web/detalle.js` | Los gráficos de las otras cuatro páginas |
+| `datos/sectores.json`, `comunas.json`, `clima.json`, `sucursales.json` | Los datos de esas páginas |
+| `codigo/detalle.py` | Arma esos cuatro archivos con los de `bancos/data/processed/clima` |
+| `codigo/mora_reporte_mensual.csv` | Mora de 2016 a 2018, y de abril y mayo de 2019, tomada del reporte mensual de la CMF. La arma `mora_reportes()` en el notebook |
 
-El notebook usa la copia de `monitor.py` que está en `Dropbox/bancos/data/processed/monitor/`. Si cambias una, cambia también la otra.
+El notebook usa las copias de `monitor.py` y `detalle.py` que están en `Dropbox/bancos/data/processed/monitor/`. Si cambias una, cambia también la otra.
 
 **Agregar un gráfico**
 
@@ -98,7 +105,8 @@ El notebook usa la copia de `monitor.py` que está en `Dropbox/bancos/data/proce
 - La CMF cambió el plan de cuentas en enero de 2008 y en enero de 2022. Las series se empalmaron y pueden tener saltos.
 - La solvencia cambia de norma en diciembre de 2020, a Basilea III.
 - La holgura de capital parte en diciembre de 2021. La del sistema es un promedio propio, no un dato de la CMF.
-- La mora de 90 días o más del banco con filiales parte en enero de 2019.
+- La mora de 90 días o más del banco con filiales parte en enero de 2016.
+- Riesgo climático mide exposición, no pérdidas. CONAF anota cada incendio en la comuna donde partió.
 
 El detalle de cada cálculo está al final de la página, en "Cómo se calcula".
 

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sucursales | Monitor bancario | Sebastián Becerra</title>
+<meta name="description" content="Sucursales y empleados de los bancos en Chile por comuna, con datos de la CMF desde 2013.">
+<meta name="author" content="Sebastián Becerra">
+<meta property="og:title" content="Sucursales"><meta property="og:type" content="website"><meta property="og:url" content="https://sebabecerra.github.io/monitor-bancos/sucursales.html"><meta property="og:description" content="Sucursales y empleados de los bancos en Chile por comuna, con datos de la CMF desde 2013."><meta property="og:image" content="https://sebabecerra.github.io/img/bancos.jpg">
+<link rel="canonical" href="https://sebabecerra.github.io/monitor-bancos/sucursales.html">
+<meta name="theme-color" content="#050608">
+<link rel="icon" href="web/favicon.png" type="image/png">
+<link rel="stylesheet" href="web/estilo.css?v=19">
+</head>
+<body data-pagina="sucursales">
+<main class="hoja">
+<noscript><p>Este monitor necesita JavaScript para mostrar los gráficos.</p></noscript>
+<div class="mb">
+  <nav class="mb-menu" aria-label="Páginas del monitor"><a href="index.html">Bancos</a><a href="sectores.html">Sectores y regiones</a><a href="comunas.html">Mora por comuna</a><a href="clima.html">Riesgo climático</a><a href="sucursales.html" aria-current="page">Sucursales</a></nav>
+  <header class="mb-top">
+    <div>
+      <div class="marca"><a href="https://sebabecerra.github.io/es/" class="logo"><img src="web/logo.png" width="88" height="48" alt="SB, Sebastián Becerra"></a><h1 id="titulo">Sucursales</h1><a id="volver" href="https://sebabecerra.github.io/es/#projects">← Volver</a></div>
+      <p class="mb-lead">Cuántas sucursales y personas tiene cada banco en cada comuna de Chile, y cuánto han cambiado desde 2013.</p>
+    </div>
+    <div class="mb-ctl" id="filtros">
+      <select class="dash-select uno" data-draw="banco" aria-label="Institución" data-source="panel"></select>
+      <div class="mb-chips dos" data-draw="chips" role="group" aria-label="Bancos en comparación"></div>
+      <select class="dash-select" data-draw="agregar" aria-label="Agregar un banco para comparar" data-source="panel"></select>
+      <div class="mb-seg" role="group" aria-label="Período de los gráficos">
+        <button type="button" data-anios="3" aria-pressed="false">3 años</button>
+        <button type="button" data-anios="5" aria-pressed="true">5 años</button>
+        <button type="button" data-anios="0" aria-pressed="false">Desde 2013</button>
+      </div>
+    </div>
+  </header>
+  <section class="mb-sec" id="red">
+    <p class="mb-sub" data-draw="dnota" data-g="sucursales"></p>
+    <div class="mb-ctl"><select class="dash-select" data-draw="selregs" aria-label="Región"></select><select class="dash-select" data-draw="selcoms" aria-label="Comuna"></select></div>
+    <div class="mb-grid">
+    <div class="mb-card" id="d-evsuc"><h3 data-draw="dtit" data-g="evsuc"></h3><p class="mb-sub" data-draw="dsub" data-g="evsuc"></p><div class="mb-leg" data-draw="dleg" data-g="evsuc"></div><div class="mb-box dash-skeleton" data-draw="evsuc"></div></div>
+    <div class="mb-card" id="d-evper"><h3 data-draw="dtit" data-g="evper"></h3><p class="mb-sub" data-draw="dsub" data-g="evper"></p><div class="mb-leg" data-draw="dleg" data-g="evper"></div><div class="mb-box dash-skeleton" data-draw="evper"></div></div>
+    <div class="mb-card" id="d-ranksuc"><h3 data-draw="dtit" data-g="ranksuc"></h3><p class="mb-sub" data-draw="dsub" data-g="ranksuc"></p><div class="mb-leg" data-draw="dleg" data-g="ranksuc"></div><div class="mb-box tall dash-skeleton" data-draw="ranksuc"></div></div>
+    <div class="mb-card" id="d-cambiosuc"><h3 data-draw="dtit" data-g="cambiosuc"></h3><p class="mb-sub" data-draw="dsub" data-g="cambiosuc"></p><div class="mb-leg" data-draw="dleg" data-g="cambiosuc"></div><div class="mb-box tall dash-skeleton" data-draw="cambiosuc"></div></div>
+    </div>
+  </section>
+  <section class="mb-card" id="tabla-suc">
+    <h2 data-draw="dtit" data-g="tablasuc"></h2>
+    <p class="mb-sub" data-draw="dsub" data-g="tablasuc"></p>
+    <div class="mb-wrap"><table class="mb-cmp"><thead><tr><th scope="col">Banco</th><th scope="col" data-draw="colsuc"></th><th scope="col">Sucursales hoy</th><th scope="col">Cambio</th><th scope="col">Personas</th><th scope="col">Personas por sucursal</th></tr></thead><tbody data-draw="tablasuc"></tbody></table></div>
+  </section>
+
+
+  <details id="metodo"><summary>Cómo se calcula y qué cuidar al leerlo</summary><ul>
+    <li>Fuente: CMF, “Número de sucursales y personas, por comuna e institución bancaria”, publicado en BEST. Se usa diciembre de cada año desde 2013, más octubre de 2026.</li>
+    <li>Cuenta oficinas del banco. No incluye cajeros automáticos ni puntos de atención en comercios, como Caja Vecina.</li>
+    <li>Las personas son las que cada banco informa en esa comuna. La casa matriz también cuenta, y por eso Santiago y Las Condes tienen muchas personas por sucursal.</li>
+    <li>Las fusiones mueven las cifras: Itaú suma a CorpBanca desde 2016, Scotiabank a BBVA desde 2018 y BICE a Security desde 2025. El total del sistema no cambia por eso.</li>
+    <li>Una comuna sin sucursales no aparece en la lista.</li>
+  </ul></details>
+</div>
+</main>
+<footer class="pie"><div class="hoja"><p>Elaborado por <a href="https://sebabecerra.github.io/es/">Sebastián Becerra</a> con datos públicos de la <a href="https://www.cmfchile.cl/">Comisión para el Mercado Financiero (CMF)</a>. No es una publicación oficial de la CMF.</p></div></footer>
+<script src="web/d3.min.js"></script>
+<script src="web/base.js?v=16"></script>
+<script src="web/monitor.js?v=16"></script>
+<script src="web/detalle.js?v=3"></script>
+</body>
+</html>
