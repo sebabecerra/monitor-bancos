@@ -43,7 +43,7 @@ Que la solvencia quede un mes atrás es normal: la CMF la publica más tarde.
 ## Paso 2. Subir los archivos a GitHub
 
 1. Abre https://github.com/sebabecerra/monitor-bancos/upload/main/datos
-2. Arrastra los cinco archivos `.json` de `Dropbox/bancos/data/processed/monitor`.
+2. Arrastra los seis archivos `.json` de `Dropbox/bancos/data/processed/monitor`.
 3. Aprieta el botón verde **Commit changes**.
 
 ## Paso 3. Comprobar
@@ -78,7 +78,10 @@ La clave de la [API de la CMF](https://api.cmfchile.cl/) es gratuita y va solo e
 
 | Archivo | Qué hace |
 |---|---|
-| `index.html`, `sectores.html`, `comunas.html`, `clima.html`, `sucursales.html` | Las cinco páginas |
+| `index.html`, `sectores.html`, `comunas.html`, `clima.html`, `sucursales.html` | Las cinco páginas de gráficos |
+| `catalogo.html`, `web/catalogo.js`, `web/catalogo.css` | El buscador de datos |
+| `codigo/catalogo.py` | Las descripciones de tablas y variables. Arma `datos/catalogo.json`. Si agregas un dato al monitor, descríbelo aquí |
+| `datos/cuentas.json` | Códigos de los balances y resultados de la CMF, con su nombre |
 | `web/estilo.css` | Colores y diseño |
 | `web/monitor.js` | Los gráficos y las tablas |
 | `web/base.js` | Carga los datos y guarda los filtros |
@@ -90,7 +93,7 @@ La clave de la [API de la CMF](https://api.cmfchile.cl/) es gratuita y va solo e
 | `codigo/detalle.py` | Arma esos cuatro archivos con los de `bancos/data/processed/clima` |
 | `codigo/mora_reporte_mensual.csv` | Mora de 2016 a 2018, y de abril y mayo de 2019, tomada del reporte mensual de la CMF. La arma `mora_reportes()` en el notebook |
 
-El notebook usa las copias de `monitor.py` y `detalle.py` que están en `Dropbox/bancos/data/processed/monitor/`. Si cambias una, cambia también la otra.
+El notebook usa las copias de `monitor.py`, `detalle.py`, `catalogo.py` y `siet_indicadores.csv` que están en `Dropbox/bancos/data/processed/monitor/`. Si cambias una, cambia también la otra.
 
 **Agregar un gráfico**
 

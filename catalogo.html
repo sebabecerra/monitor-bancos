@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catálogo de datos | Monitor bancario | Sebastián Becerra</title>
+<meta name="description" content="Buscador de los datos sobre bancos en Chile: qué hay, desde cuándo, de dónde sale y cómo usarlo. Permite consultar y descargar series.">
+<meta name="author" content="Sebastián Becerra">
+<meta property="og:title" content="Catálogo de datos bancarios"><meta property="og:type" content="website"><meta property="og:url" content="https://sebabecerra.github.io/monitor-bancos/catalogo.html"><meta property="og:description" content="Buscador de los datos sobre bancos en Chile: qué hay, desde cuándo, de dónde sale y cómo usarlo."><meta property="og:image" content="https://sebabecerra.github.io/img/bancos.jpg">
+<link rel="canonical" href="https://sebabecerra.github.io/monitor-bancos/catalogo.html">
+<meta name="theme-color" content="#050608">
+<link rel="icon" href="web/favicon.png" type="image/png">
+<link rel="stylesheet" href="web/estilo.css?v=20">
+<link rel="stylesheet" href="web/catalogo.css?v=1">
+</head>
+<body>
+<main class="hoja">
+<noscript><p>El catálogo necesita JavaScript para buscar y mostrar los datos.</p></noscript>
+<div class="mb">
+  <nav class="mb-menu" aria-label="Páginas del monitor"><a href="index.html">Bancos</a><a href="sectores.html">Sectores y regiones</a><a href="comunas.html">Mora por comuna</a><a href="clima.html">Riesgo climático</a><a href="sucursales.html">Sucursales</a><a href="catalogo.html" aria-current="page">Catálogo</a></nav>
+  <header class="mb-top">
+    <div>
+      <div class="marca"><a href="https://sebabecerra.github.io/es/" class="logo"><img src="web/logo.png" width="88" height="48" alt="SB, Sebastián Becerra"></a><h1 id="titulo">Catálogo de datos</h1><a id="volver" href="https://sebabecerra.github.io/es/#projects">← Volver</a></div>
+      <p class="mb-lead">Busca un dato sobre los bancos en Chile: qué es, desde cuándo hay, de dónde sale y cómo usarlo. Las series del monitor se pueden ver y descargar aquí mismo.</p>
+    </div>
+    <div class="ct-busca">
+      <input type="search" id="q" placeholder="Ej.: mora vivienda, liquidez, sucursales" aria-label="Buscar en el catálogo" autocomplete="off" spellcheck="false">
+      <div class="mb-ctl">
+        <select class="dash-select" id="tema" aria-label="Tema"><option value="">Todos los temas</option></select>
+        <select class="dash-select" id="nivel" aria-label="Nivel de detalle"><option value="">Cualquier detalle</option></select>
+        <select class="dash-select" id="estado" aria-label="Disponibilidad"><option value="">Disponible o no</option></select>
+        <button type="button" class="ct-boton" id="limpiar" hidden>Quitar filtros</button>
+      </div>
+    </div>
+  </header>
+  <section class="ct-res" aria-label="Resultados">
+    <div class="mb-seg" role="group" aria-label="Qué mostrar" id="vistas">
+      <button type="button" data-v="tablas" aria-pressed="true">Tablas</button>
+      <button type="button" data-v="variables" aria-pressed="false">Variables</button>
+      <button type="button" data-v="cuentas" aria-pressed="false">Cuentas contables</button>
+    </div>
+    <p class="mb-sub" id="nota" aria-live="polite">Cargando el catálogo…</p>
+    <div id="lista"></div>
+    <button type="button" class="ct-boton" id="mas" hidden>Mostrar más</button>
+  </section>
+  <details id="metodo"><summary>Qué significa cada estado y qué cuidar</summary><ul>
+    <li>En el monitor: se ve en alguna página de este sitio. Las variables con el botón Consultar se pueden graficar y descargar.</li>
+    <li>Descargado: está en la carpeta de datos del proyecto, pero todavía no en el monitor.</li>
+    <li>Con el notebook: lo baja el <a href="https://github.com/sebabecerra/monitor-bancos/blob/main/notebooks/CMF_bancos.ipynb">notebook del proyecto</a> desde el sitio de la CMF, sin clave. Aún no está descargado.</li>
+    <li>Con clave de BEST: también lo baja el notebook, pero necesita una clave gratuita de la CMF. Aquí se describe la serie y no se publican sus datos.</li>
+    <li>A mano: hay que bajarlo desde la página de la fuente.</li>
+    <li>Cuentas contables: son los códigos de los balances y resultados que publica la CMF. El plan de cuentas cambió en 2008 y en 2022, así que un mismo concepto tiene tres códigos. Algunas cuentas antiguas vienen sin nombre.</li>
+    <li>Los indicadores del INE vienen de <a href="https://www.siet-chile.cl/">SIET-Chile</a> y se usan bajo licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a>.</li>
+  </ul></details>
+</div>
+</main>
+<dialog id="consulta" class="ct-dialogo" aria-labelledby="c-tit">
+  <div class="ct-cab"><div><h2 id="c-tit"></h2><p class="mb-sub" id="c-sub"></p></div><button type="button" class="ct-boton" id="c-cerrar" aria-label="Cerrar la consulta">Cerrar</button></div>
+  <div class="mb-ctl" id="c-filtros"></div>
+  <div class="mb-leg" id="c-ley"></div>
+  <div class="mb-box" id="c-graf"></div>
+  <div class="mb-ctl"><button type="button" class="ct-boton" id="c-bajar">Descargar CSV</button><button type="button" class="ct-boton" id="c-copiar">Copiar datos</button><span class="mb-sub" id="c-aviso" aria-live="polite"></span></div>
+  <div class="ct-tabla mb"><table><thead id="c-cols"></thead><tbody id="c-filas"></tbody></table></div>
+</dialog>
+<footer class="pie"><div class="hoja"><p>Elaborado por <a href="https://sebabecerra.github.io/es/">Sebastián Becerra</a> con datos públicos de la <a href="https://www.cmfchile.cl/">Comisión para el Mercado Financiero (CMF)</a>. No es una publicación oficial de la CMF.</p></div></footer>
+<script src="web/d3.min.js"></script>
+<script src="web/catalogo.js?v=1"></script>
+</body>
+</html>
