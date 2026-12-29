@@ -56,7 +56,7 @@ function filaTabla(t) {
     if (t.pagina) b.append(el('a', {className: 'ct-boton', href: t.pagina + location.search, textContent: 'Ver en el monitor'}));
     const D = el('div', {className: 'ct-det'}, dl, b);
     if (t.codigo) {
-      const cod = (t.codigo.includes('BANCOS/') ? 'from pathlib import Path\nimport pandas as pd\nBANCOS = Path.home()/"Library/CloudStorage/Dropbox/bancos"\n' : t.codigo.includes('pd.') ? 'import pandas as pd\n' : '') + (/^(import|\w+ = |extras|best)/.test(t.codigo) ? t.codigo : 'datos = ' + t.codigo);
+      const cod = (t.codigo.includes('BANCOS/') ? 'from pathlib import Path\nimport pandas as pd\nBANCOS = Path.home()/"Library/CloudStorage/Dropbox/bancos"\n' : t.codigo.includes('pd.') ? 'import pandas as pd\n' : '') + (/^(import|\w+ = |#)/.test(t.codigo) ? t.codigo : 'datos = ' + t.codigo);
       b.append(el('button', {type: 'button', className: 'ct-boton', textContent: 'Copiar código', onclick: (e) => copia(cod, e.currentTarget)}));
       D.append(el('pre', {}, el('code', {textContent: cod})));
     }

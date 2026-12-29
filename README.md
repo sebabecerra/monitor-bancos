@@ -20,7 +20,7 @@ Los datos son públicos y vienen de la Comisión para el Mercado Financiero (CMF
 2. Corre la celda **1. Conectar**. Debe decir `✓ Conectado` y `✓ La CMF responde`.
 3. Corre las celdas **2 a 9**, en orden. Cada una es una fuente y dice qué bajó. La 9 arma los archivos del monitor.
 
-Las celdas 10 a 14 (fraude, pérdidas operacionales, otros Excel, BEST y fichas) no las usa el monitor. Corre solo las que necesites.
+Las celdas 10 a 17 (fraude, pérdidas operacionales, otros Excel, BEST, fichas, desempleo, permisos de edificación e ingresos) no las usa el monitor. Corre solo las que necesites.
 
 Para correr todo de una vez, usa el menú **Run → Run All Cells**. Si una parte falla, las demás siguen.
 

@@ -116,6 +116,22 @@ N("derivados", "Bonos y derivados de los bancos", "Balance y resultados", "Carte
 N("exterior", "Activos y pasivos en el exterior", "Balance y resultados", "Lo que tienen fuera de Chile BancoEstado, BCI, Itaú y BTG Pactual.", ["Banco"], "2022-01", "Reportes-Financieros-Mensuales/", "exterior", cuidado="La CMF publica desde 2013; el notebook baja desde 2022.")
 N("garantias", "Garantías FOGAPE y FOGAES", "Riesgo de crédito", "Créditos con garantía del Estado, por banco, tamaño de empresa y sector.", ["Banco"], "2022-12", "Creditos-FOGAPE-y-FOGAES/", "garantias", "2024-12", "Dejó de actualizarse en diciembre de 2024.")
 
+# ---------- Archivos del INE que baja el notebook ----------
+def E(id, nombre, tema, que, nivel, frec, desde, pagina, celda, cuidado="", claves=""):
+    T(id, nombre, tema, que, nivel, frec, desde, "", "notebook", "INE", "https://www.ine.gob.cl/estadisticas-por-tema/" + pagina, INE, f"data/processed/ine/{id}.csv", f"# En el notebook: celda 1 y después la {celda}", cuidado=cuidado, claves=claves)
+E("desempleo_region", "Desempleo por región", "Economía", "Tasa de desempleo y personas ocupadas y desocupadas, por región y sexo. Cada mes es el último de un trimestre móvil.", ["País", "Región"], "Mensual", "2010-03", "mercado-laboral/ocupacion-y-desocupacion", "15, Desempleo por región",
+  "En regiones chicas el número de desocupados suele ser poco fiable, según el INE: la tabla lo indica en dos columnas.", "empleo desocupación ocupados")
+V("desempleo_region", ("tasa_desempleo", "Tasa de desempleo", "", "%"), ("tasa_ocupacion", "Tasa de ocupación", "", "%"), ("tasa_participacion", "Tasa de participación laboral", "", "%"), ("ocupados_miles", "Personas ocupadas", "", "Miles de personas"), ("desocupados_miles", "Personas desocupadas", "", "Miles de personas"))
+E("permisos_mes", "Permisos de edificación del país", "Economía", "Viviendas y metros cuadrados autorizados en el país y en la Región Metropolitana.", ["País", "Región"], "Mensual", "1991-01", "industria-energia-y-construccion/permisos-de-edificacion", "16, Permisos de edificación",
+  "Son autorizaciones, no obras terminadas ni ventas. 2025 y 2026 son provisionales. La única región separada es la Metropolitana.", "construcción vivienda inmobiliario")
+V("permisos_mes", ("viviendas_nuevas", "Viviendas nuevas autorizadas", "", "Viviendas"), ("m2_vivienda_nueva", "Superficie autorizada de vivienda nueva", "", "Metros cuadrados"), ("m2_total", "Superficie total autorizada", "Vivienda y otros usos", "Metros cuadrados"))
+E("permisos_comuna", "Permisos de edificación por comuna", "Territorio y sectores", "Viviendas y metros cuadrados autorizados en cada comuna.", ["Comuna"], "Mensual", "2019-01", "industria-energia-y-construccion/permisos-de-edificacion", "16, Permisos de edificación",
+  "Son autorizaciones, no obras terminadas ni ventas. Una comuna sin permisos en un mes no aparece.", "construcción vivienda inmobiliario")
+V("permisos_comuna", ("viviendas_nuevas", "Viviendas nuevas autorizadas por comuna", "", "Viviendas"), ("m2_vivienda_nueva", "Superficie autorizada de vivienda nueva por comuna", "", "Metros cuadrados"), ("m2_no_vivienda_nueva", "Superficie nueva para otros usos por comuna", "", "Metros cuadrados"), ("m2_ampliacion", "Superficie de ampliaciones por comuna", "", "Metros cuadrados"))
+E("ingresos_region", "Ingresos del trabajo por región", "Economía", "Ingreso medio y mediano del trabajo principal, por región y sexo.", ["País", "Región"], "Anual", "2010", "mercado-laboral/encuesta-suplementaria-de-ingresos", "17, Ingresos (ESI)",
+  "Pesos corrientes, sin descontar inflación. Son ingresos netos de personas ocupadas: no incluye pensiones ni ingresos del hogar. La mediana es un cálculo propio y puede diferir levemente de la del INE.", "salarios sueldos ESI")
+V("ingresos_region", ("ingreso_medio", "Ingreso medio del trabajo", "", "Pesos corrientes"), ("ingreso_mediano", "Ingreso mediano del trabajo", "", "Pesos corrientes"), ("ocupados", "Personas ocupadas con ingreso", "", "Personas"))
+
 def B(id, nombre, tema, que, nivel, desde, cuadro, archivo, cuidado="", claves=""):
     T(id, nombre, tema, que, nivel, "Mensual", desde, "", "clave", "CMF, BEST", BEST + "series/cuadro/" + cuadro, DUDA, f"data/processed/best/{archivo}.csv", "# En el notebook: celda 1 y después la 13, BEST", cuidado=cuidado, claves=claves)
 B("liquidez", "Liquidez del sistema, LCR y NSFR", "Liquidez y tasas", "Liquidez a 30 días y financiamiento estable: promedio, mediana y percentiles.", ["Sistema"], "2020-03", "CMF_BCOS_IND_LIQ_LCR_STO_RAZ_PORC_MONT", "liquidez", "La CMF no la publica por banco.")
@@ -181,7 +197,8 @@ def ultimo(ruta, col):
     except (OSError, KeyError, ValueError): return None
 if D:
     am = lambda x: f"{x['Anho']}-{int(x['Mes']):02}"
-    for k, col in (("solvencia", am), ("indicadores", lambda x: x["Fecha"][:7]), ("fraude", lambda x: x["mes"]), ("operacional", lambda x: x["mes"])):
+    for k, col in (("solvencia", am), ("indicadores", lambda x: x["Fecha"][:7]), ("fraude", lambda x: x["mes"]), ("operacional", lambda x: x["mes"]),
+                   *((k, lambda x: x["mes"]) for k in ("desempleo_region", "permisos_mes", "permisos_comuna")), ("ingresos_region", lambda x: x["anio"])):
         de[k]["hasta"] = ultimo(de[k]["archivo"], col) or de[k]["hasta"]
     for k in ("balances", "resultados"):     # los archivos son por año: el último mes sale del más nuevo
         a = max((D/"processed"/k).glob(f"*/{k}_????.csv"), default=None)
@@ -193,7 +210,9 @@ if D:
     if z: de["estados"]["hasta"] = f"{z[:4]}-{z[4:]}"
     for t in TABLAS:                        # lo que el notebook ya bajó deja de figurar como pendiente
         a = D.parent/t["archivo"]
-        if t["estado"] in ("notebook", "clave") and (any(a.iterdir()) if a.is_dir() else a.is_file()): t["estado"] = "carpeta"
+        if t["estado"] in ("notebook", "clave") and (any(a.iterdir()) if a.is_dir() else a.is_file()):
+            t["estado"] = "carpeta"
+            if a.suffix == ".csv": t["codigo"] = leer(t["archivo"], "")
 for v in VARS:
     t = de[v["tabla"]]; v["desde"] = v["desde"] or t["desde"]; v.setdefault("hasta", t["hasta"])
 VARS.sort(key=lambda v: v["tabla"] != "panel")
