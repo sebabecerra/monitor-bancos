@@ -10,7 +10,7 @@
 <link rel="canonical" href="https://sebabecerra.github.io/monitor-bancos/">
 <meta name="theme-color" content="#050608">
 <link rel="icon" href="web/favicon.png" type="image/png">
-<link rel="stylesheet" href="web/estilo.css?v=20">
+<link rel="stylesheet" href="web/estilo.css?v=21">
 </head>
 <body>
 <main class="hoja">
@@ -20,8 +20,8 @@
   <header class="mb-top">
     <div>
       <div class="marca"><a href="https://sebabecerra.github.io/es/" class="logo"><img src="web/logo.png" width="88" height="48" alt="SB, Sebastián Becerra"></a><h1 id="titulo">Monitor del sector bancario chileno</h1><a id="volver" href="https://sebabecerra.github.io/es/#projects">← Volver</a></div>
-      <p class="mb-lead dos" data-draw="cresumen"></p>
-      <p class="mb-lead uno" id="resumen"><b data-draw="nombre">—</b>, <span data-draw="mes">—</span>: colocaciones por <b data-draw="val" data-k="coloc" data-source="foco" data-field="coloc" data-row="0">—</b>, con una variación <span data-draw="txt" data-n="nominal" data-r="real"></span> de <b data-draw="dif" data-k="g_coloc" data-source="foco" data-field="g_coloc" data-row="0">—</b> en 12 meses. La mora de 90 días o más es de <b data-draw="val" data-k="mora" data-source="foco" data-field="mora" data-row="0">—</b> y la rentabilidad sobre patrimonio, de <b data-draw="val" data-k="roe" data-source="foco" data-field="roe" data-row="0">—</b>.</p>
+      <p class="mb-lead dos lineas" data-draw="cresumen"></p>
+      <p class="mb-lead uno lineas" id="resumen"><span><b data-draw="nombre">—</b>, <span data-draw="mes">—</span></span><span>Colocaciones: <b data-draw="val" data-k="coloc" data-source="foco" data-field="coloc" data-row="0">—</b></span><span>Variación <span data-draw="txt" data-n="nominal" data-r="real"></span> en 12 meses: <b data-draw="dif" data-k="g_coloc" data-source="foco" data-field="g_coloc" data-row="0">—</b></span><span>Mora de 90 días o más: <b data-draw="val" data-k="mora" data-source="foco" data-field="mora" data-row="0">—</b></span><span>Rentabilidad sobre patrimonio: <b data-draw="val" data-k="roe" data-source="foco" data-field="roe" data-row="0">—</b></span></p>
     </div>
     <div class="mb-ctl" id="filtros">
       <select class="dash-select uno" data-draw="banco" aria-label="Institución" data-source="panel"></select>
@@ -128,6 +128,6 @@
 <footer class="pie"><div class="hoja"><p>Elaborado por <a href="https://sebabecerra.github.io/es/">Sebastián Becerra</a> con datos públicos de la <a href="https://www.cmfchile.cl/">Comisión para el Mercado Financiero (CMF)</a>. No es una publicación oficial de la CMF.</p></div></footer>
 <script src="web/d3.min.js"></script>
 <script src="web/base.js?v=16"></script>
-<script src="web/monitor.js?v=16"></script>
+<script src="web/monitor.js?v=17"></script>
 </body>
 </html>

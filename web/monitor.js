@@ -77,7 +77,7 @@ dash.draw('chips', (el) => {
 });
 dash.draw('cresumen', (el) => {
   const f = fila(); if (!f || !compara()) { el.textContent = ''; return; }
-  const n = lista().map(nombreDe); el.textContent = `Comparación de ${n.slice(0, -1).join(', ')} y ${n.at(-1)} con el sistema bancario. Las cifras son de ${mesTxt(f.fecha)}.`;
+  const n = lista().map(nombreDe); el.replaceChildren(...[`Comparación de ${n.slice(0, -1).join(', ')} y ${n.at(-1)} con el sistema bancario.`, `Las cifras son de ${mesTxt(f.fecha)}.`].map((x) => { const l = document.createElement('span'); l.textContent = x; return l; }));
 });
 dash.draw('cifras', (el) => {
   if (!compara()) { el.replaceChildren(); return; }
