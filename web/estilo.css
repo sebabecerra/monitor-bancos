@@ -24,7 +24,6 @@ main.hoja{padding-top:32px}
 .mb h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0}
 .mb p{margin:0}
 .mb-lead{font-size:clamp(17px,1.7vw,22px);line-height:1.5}
-.mb-lead.lineas>span{display:block}
 .mb-sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);line-height:1.45}
 .mb-ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .mb-seg{display:inline-flex;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);overflow:hidden}
