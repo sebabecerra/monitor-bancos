@@ -54,7 +54,7 @@ V("capital", ("Capital_basico_MM", "Capital básico, monto", "", "Millones de pe
   ("IRS_pct", "Patrimonio efectivo sobre activos por riesgo", "", "%"), ("IRE_pct", "Capital básico sobre activos totales", "", "%"))
 T("accionistas", "Accionistas de los bancos", "Estructura", "Quiénes son los dueños de cada banco, con su participación y número de acciones. Una foto al año.",
   ["Banco"], "Anual", "1998-12", "2014-12", "carpeta", "CMF, API de bancos", "https://api.cmfchile.cl/", CITA + " y enlazando a su sitio", "data/processed/fichas/accionistas.csv",
-  leer("data/processed/fichas/accionistas.csv"), cuidado="La API no entrega años después de 2014. Tampoco entregó los ejecutivos ni el perfil de los bancos.", claves="dueños propiedad")
+  leer("data/processed/fichas/accionistas.csv"), cuidado="Bajado hasta 2014. La celda 14 del notebook prueba los años siguientes, y también los ejecutivos y el perfil.", claves="dueños propiedad")
 V("accionistas", ("Participacion", "Participación de cada accionista", "", "%"), ("NumeroAcciones", "Número de acciones", "", "Acciones"))
 
 # ---------- Territorio ----------
@@ -101,7 +101,8 @@ V("indicadores", ("uf", "UF", "Unidad de fomento", "Pesos"), ("utm", "UTM", "Uni
 
 # ---------- Lo que baja el notebook y falta correr ----------
 def N(id, nombre, tema, que, nivel, desde, pagina, serie, hasta="", cuidado="", claves="", tabla="", frec="Mensual"):
-    T(id, nombre, tema, que, nivel, frec, desde, hasta, "notebook", "CMF", CMF + pagina, CITA, tabla or f"data/raw/cmf_extra/{serie}", f'extras(["{serie}"])   # con las celdas 1 y 2 del notebook ya corridas', cuidado=cuidado, claves=claves)
+    parte = {"fraude": "10, Fraude", "reporte_mensual": "11, Pérdidas operacionales"}.get(serie, "12, Otros Excel de la CMF")
+    T(id, nombre, tema, que, nivel, frec, desde, hasta, "notebook", "CMF", CMF + pagina, CITA, tabla or f"data/raw/cmf_extra/{serie}", f"# En el notebook: celda 1 y después la {parte}", cuidado=cuidado, claves=claves)
 N("fraude", "Fraude en medios de pago por institución", "Otros riesgos", "Personas que reclamaron, monto reclamado y monto restituido, por banco y tarjeta de tienda.", ["Banco"], "2025-01", "Fraudes-asociados-a-medios-de-pago-Ley-20-009/", "fraude",
   cuidado="Lo anterior a 2025 usa otra metodología. La restitución de Itaú figura en cero desde enero de 2026: parece un problema de reporte.", tabla="data/processed/cmf_extra/fraude_institucion.csv", claves="tarjetas reclamos")
 V("fraude", ("personas", "Personas con reclamos por fraude", "", "Personas"), ("reclamado", "Monto reclamado por fraude", "", "Según el archivo de la CMF"), ("restituido", "Monto restituido por fraude", "", "Según el archivo de la CMF"))
@@ -116,7 +117,7 @@ N("exterior", "Activos y pasivos en el exterior", "Balance y resultados", "Lo qu
 N("garantias", "Garantías FOGAPE y FOGAES", "Riesgo de crédito", "Créditos con garantía del Estado, por banco, tamaño de empresa y sector.", ["Banco"], "2022-12", "Creditos-FOGAPE-y-FOGAES/", "garantias", "2024-12", "Dejó de actualizarse en diciembre de 2024.")
 
 def B(id, nombre, tema, que, nivel, desde, cuadro, archivo, cuidado="", claves=""):
-    T(id, nombre, tema, que, nivel, "Mensual", desde, "", "clave", "CMF, BEST", BEST + "series/cuadro/" + cuadro, DUDA, f"data/processed/best/{archivo}.csv", "best()   # con las celdas 1 y 2 del notebook ya corridas", cuidado=cuidado, claves=claves)
+    T(id, nombre, tema, que, nivel, "Mensual", desde, "", "clave", "CMF, BEST", BEST + "series/cuadro/" + cuadro, DUDA, f"data/processed/best/{archivo}.csv", "# En el notebook: celda 1 y después la 13, BEST", cuidado=cuidado, claves=claves)
 B("liquidez", "Liquidez del sistema, LCR y NSFR", "Liquidez y tasas", "Liquidez a 30 días y financiamiento estable: promedio, mediana y percentiles.", ["Sistema"], "2020-03", "CMF_BCOS_IND_LIQ_LCR_STO_RAZ_PORC_MONT", "liquidez", "La CMF no la publica por banco.")
 B("mora_tamano", "Mora de empresas por tamaño", "Riesgo de crédito", "Mora de las empresas micro, pequeñas, medianas, grandes y mega.", ["Sistema"], "2009-01", "SBIF_CART_CCO_TAMDEU_MIC_TRMR_PORC_MONT", "mora_tamano", claves="pyme")
 B("hogares", "Deuda y carga financiera de los hogares", "Hogares y vivienda", "Cómo se reparten la deuda, la carga financiera y el apalancamiento entre los deudores.", ["Sistema"], "2017-01", "CMF_IND_ENDEU_CARGA_TOT_DISTRIB_PORC_MONT", "hogares", claves="endeudamiento personas")

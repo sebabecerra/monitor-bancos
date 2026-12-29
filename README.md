@@ -17,11 +17,14 @@ Los datos son públicos y vienen de la Comisión para el Mercado Financiero (CMF
 ## Paso 1. Bajar los datos y armar el archivo
 
 1. Abre `Dropbox/bancos/notebooks/CMF_bancos.ipynb`.
-2. Corre la celda **1 · Cargar el código**. Debe decir `✓ Código cargado`.
-3. Corre la celda **2 · Conectar**. Debe decir `✓ Conectado`.
-4. Corre la celda **⭐ Descargar todo**.
+2. Corre la celda **1. Conectar**. Debe decir `✓ Conectado` y `✓ La CMF responde`.
+3. Corre las celdas **2 a 9**, en orden. Cada una es una fuente y dice qué bajó. La 9 arma los archivos del monitor.
 
-La celda ⭐ baja solo lo que falta: primero lo del monitor y después las demás fuentes de la CMF. Si quieres solo el monitor, cambia `descargar_todo()` por `actualizar_monitor()`. A mitad de camino muestra hasta qué mes llegan los datos:
+Las celdas 10 a 14 (fraude, pérdidas operacionales, otros Excel, BEST y fichas) no las usa el monitor. Corre solo las que necesites.
+
+Para correr todo de una vez, usa el menú **Run → Run All Cells**. Si una parte falla, las demás siguen.
+
+Cada celda baja solo lo que falta. La celda 9 muestra hasta qué mes llegan los datos:
 
 ```
 El monitor queda con datos hasta:
@@ -34,7 +37,7 @@ El monitor queda con datos hasta:
 ✓ Archivo listo en la carpeta
 ```
 
-Al terminar, un resumen marca con ✓ o ⚠ cada paso.
+La última celda, **Resumen**, marca con ✓ o ⚠ cada parte.
 
 Que la solvencia quede un mes atrás es normal: la CMF la publica más tarde.
 
@@ -54,8 +57,8 @@ Espera unos dos minutos, abre el [monitor](https://sebabecerra.github.io/monitor
 
 | Datos | Cómo se actualizan |
 |---|---|
-| Balances, resultados, mora, solvencia, UF, mora por comuna, indicadores del INE | Solos, con la celda ⭐ |
-| Sucursales por comuna | La CMF las publica solo en [BEST+](https://best.cmfchile.cl/datos/reportes?filtrar=sucursales), sin enlace directo. Descarga el mes, guárdalo en `bancos/data/raw/sucursales` y corre la celda ⭐ |
+| Balances, resultados, mora, solvencia, UF, mora por comuna, indicadores del INE | Solos, con las celdas 2 a 9 |
+| Sucursales por comuna | La CMF las publica solo en [BEST+](https://best.cmfchile.cl/datos/reportes?filtrar=sucursales), sin enlace directo. Descarga el mes, guárdalo en `bancos/data/raw/sucursales` y corre las celdas 6 y 9 |
 | Crédito por sector y región | También está solo en BEST+. Va en `bancos/data/processed/clima/credito_sector_region_banco.csv.gz` |
 | Incendios (CONAF) y sequía (ARClim) | Una vez al año o menos, a mano, en `bancos/data/processed/clima` |
 
@@ -63,7 +66,7 @@ Espera unos dos minutos, abre el [monitor](https://sebabecerra.github.io/monitor
 
 | Qué ves | Qué hacer |
 |---|---|
-| `✗` en algunos archivos o "Faltaron…" | Corre de nuevo la celda ⭐. Sigue donde quedó |
+| `✗` en algunos archivos o "Faltaron…" | Corre de nuevo esa celda. Sigue donde quedó |
 | `HTTP 403` o "La CMF rechaza la clave" | Espera unas horas. Si sigue igual, revisa la clave en `bancos/cmf_api_key.txt` |
 | "No existe la carpeta" | Abre Dropbox en el Mac y espera a que sincronice |
 | Un banco nuevo aparece como "sin código" | Hay que agregarlo al código, en `CODIGO` del notebook y en `NOMBRES` de `codigo/monitor.py` |
@@ -87,18 +90,18 @@ La clave de la [API de la CMF](https://api.cmfchile.cl/) es gratuita y va solo e
 | `web/monitor.js` | Los gráficos y las tablas |
 | `web/base.js` | Carga los datos y guarda los filtros |
 | `datos/panel_bancos.json` | Los datos: una fila por banco y mes |
-| `notebooks/CMF_bancos.ipynb` | El único notebook: descarga todos los datos de la CMF, también los que no están en el monitor |
+| `notebooks/CMF_bancos.ipynb` | El único notebook: una celda por fuente, también las que no están en el monitor |
 | `codigo/monitor.py` | Calcula los indicadores y arma `panel_bancos.json` |
 | `web/detalle.js` | Los gráficos de las otras cuatro páginas |
 | `datos/sectores.json`, `comunas.json`, `clima.json`, `sucursales.json` | Los datos de esas páginas |
 | `codigo/detalle.py` | Arma esos cuatro archivos con los de `bancos/data/processed/clima` |
-| `codigo/mora_reporte_mensual.csv` | Mora de 2016 a 2018, y de abril y mayo de 2019, tomada del reporte mensual de la CMF. La arma `mora_reportes()` en el notebook |
+| `codigo/mora_reporte_mensual.csv` | Mora de 2016 a 2018, y de abril y mayo de 2019, tomada del reporte mensual de la CMF. La arma la celda 4 del notebook |
 
 El notebook usa las copias de `monitor.py`, `detalle.py`, `catalogo.py` y `siet_indicadores.csv` que están en `Dropbox/bancos/data/processed/monitor/`. Si cambias una, cambia también la otra.
 
 **Agregar un gráfico**
 
-1. Agrega la columna en `monitor.py` y vuelve a correr la celda ⭐.
+1. Agrega la columna en `monitor.py` y vuelve a correr la celda 9.
 2. Define el gráfico en el objeto `G` de `web/monitor.js`, y en `CMP` lo que muestra al comparar bancos.
 3. Copia una tarjeta en `index.html` y cambia su `data-g` por el nombre del gráfico.
 
