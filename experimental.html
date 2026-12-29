@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experimental: red de bancos | Monitor bancario | Sebastián Becerra</title>
+<meta name="description" content="Qué bancos en Chile le prestan a los mismos sectores y regiones, con datos de la CMF desde 2012. Página experimental.">
+<meta name="author" content="Sebastián Becerra">
+<meta property="og:title" content="Red de bancos por cartera común"><meta property="og:type" content="website"><meta property="og:url" content="https://sebabecerra.github.io/monitor-bancos/experimental.html"><meta property="og:description" content="Qué bancos en Chile le prestan a los mismos sectores y regiones, con datos de la CMF desde 2012. Página experimental."><meta property="og:image" content="https://sebabecerra.github.io/img/bancos.jpg">
+<link rel="canonical" href="https://sebabecerra.github.io/monitor-bancos/experimental.html">
+<meta name="theme-color" content="#050608">
+<link rel="icon" href="web/favicon.png" type="image/png">
+<link rel="stylesheet" href="web/estilo.css?v=22">
+<link rel="stylesheet" href="web/red.css?v=1">
+</head>
+<body data-pagina="experimental">
+<main class="hoja">
+<noscript><p>Este monitor necesita JavaScript para mostrar los gráficos.</p></noscript>
+<div class="mb">
+  <nav class="mb-menu" aria-label="Páginas del monitor"><a href="index.html">Bancos</a><a href="sectores.html">Sectores y regiones</a><a href="comunas.html">Mora por comuna</a><a href="clima.html">Riesgo climático</a><a href="sucursales.html">Sucursales</a><a href="catalogo.html">Catálogo</a><a href="experimental.html" aria-current="page">Experimental</a></nav>
+  <header class="mb-top">
+    <div>
+      <div class="marca"><a href="https://sebabecerra.github.io/es/" class="logo"><img src="web/logo.png" width="88" height="48" alt="SB, Sebastián Becerra"></a><h1 id="titulo">Red de bancos</h1><a id="volver" href="https://sebabecerra.github.io/es/#projects">← Volver</a></div>
+      <p class="mb-lead lineas" id="red-lead"></p>
+    </div>
+    <p class="mb-note">Experimental: es un análisis en prueba y puede cambiar. No muestra préstamos entre bancos, que no son públicos.</p>
+    <div class="mb-ctl">
+      <div class="mb-seg" role="group" aria-label="Cómo se compara la cartera"><button type="button" data-modo="rs" aria-pressed="true">Sector y región</button><button type="button" data-modo="s" aria-pressed="false">Solo sector</button></div>
+      <label class="red-golpe">Sector que recibe el golpe <select class="dash-select" id="red-sector"></select></label>
+    </div>
+  </header>
+  <section class="mb-sec">
+    <div class="mb-grid">
+    <div class="mb-card mb-full" data-fuente="CMF. Cálculos propios"><div class="mb-cab"><h3>Quién se parece a quién</h3><label class="red-corte">Mostrar lazos desde <input type="range" id="red-corte" min="40" max="80" step="5"> <span id="red-cortev"></span></label></div>
+      <p class="mb-sub" id="red-sub"></p>
+      <div class="red-tiempo"><button type="button" id="red-play">▶ Animar</button><input type="range" id="red-t" min="0" max="1" step="1" aria-label="Fecha"><output id="red-mes" for="red-t"></output></div>
+      <div class="mb-leg" id="red-ley"></div>
+      <div class="mb-box" id="red-lienzo" data-draw="red-red"></div></div>
+    <div class="mb-card" data-fuente="CMF. Cálculos propios"><h3 id="red-vt"></h3><p class="mb-sub" id="red-vs"></p><div class="mb-box" data-draw="red-vecinos"></div></div>
+    <div class="mb-card" data-fuente="CMF. Cálculos propios"><h3 id="red-ct"></h3><p class="mb-sub" id="red-cs"></p><div class="mb-box" data-draw="red-comparten"></div></div>
+    <div class="mb-card" data-fuente="CMF"><h3 id="red-gt"></h3><p class="mb-sub" id="red-gs"></p><div class="mb-box" data-draw="red-golpe"></div></div>
+    <div class="mb-card" data-fuente="CMF. Cálculos propios"><h3 id="red-tt"></h3><p class="mb-sub" id="red-ts"></p><div class="mb-leg" id="red-tl"></div><div class="mb-box" data-draw="red-tendencia"></div></div>
+    <div class="mb-card mb-full" data-fuente="CMF. Cálculos propios"><h3>Todos los pares</h3><p class="mb-sub" id="red-ms"></p><div class="mb-wrap" data-draw="red-matriz"></div></div>
+    </div>
+  </section>
+  <span hidden data-draw="red-titulo"></span>
+  <details id="metodo"><summary>Cómo se calcula, qué cuidar y de dónde viene la idea</summary><ul>
+    <li>Parecido: se reparte el crédito comercial de cada banco en 23 sectores y 16 regiones, como si fueran $100. Para cada casilla se toma el menor de los dos montos y se suman. Da $100 si las carteras son iguales y $0 si no coinciden en nada.</li>
+    <li>El promedio pondera cada par por el tamaño de sus dos bancos. Entran los bancos con al menos 1% del crédito comercial en cada fecha. No incluye consumo ni vivienda.</li>
+    <li>Las regiones aportan poco: la Metropolitana concentra 83% del crédito comercial de octubre de 2026, y el crédito puede estar registrado en la oficina del banco y no donde está el deudor.</li>
+    <li>Prestarle al mismo sector no es prestarle a la misma empresa. Los datos públicos no permiten saberlo.</li>
+    <li>El resultado depende de la medida. Con la similitud coseno, que da más peso a los sectores grandes, el promedio sube de 0,73 a 0,76 entre agosto de 2012 y octubre de 2026. Al juntar desde el inicio a los bancos que después se fusionaron, queda igual (0,75 y 0,76).</li>
+    <li>Prueba pendiente: no está demostrado que los bancos más unidos aquí sufran a la vez. Entre 2016 y 2026, los cambios en su mora comercial no se mueven más juntos. Al descontar el promedio de todos los bancos aparece una relación, pero desaparece entre los siete mayores.</li>
+    <li>Hay saltos por reclasificaciones de los bancos, como los de Santander entre febrero y mayo de 2018.</li>
+    <li>La idea viene de los estudios de carteras en común. <a href="https://doi.org/10.1016/j.jfs.2017.12.005">Cai y otros (2018)</a> comparan los créditos sindicados de los bancos de Estados Unidos por industria y encuentran que los más parecidos contribuyen más al riesgo del sistema en las recesiones. <a href="https://doi.org/10.1016/j.jbankfin.2019.04.007">Cont y Schaanning (2019)</a> miden el contagio por activos en común, pero solo con los que se pueden vender rápido, y dejan fuera los préstamos. <a href="https://doi.org/10.1038/srep39467">Gualdi y otros (2016)</a> proponen una prueba para separar los lazos que no se deben al azar, que aquí todavía no se aplica.</li>
+    <li>Para Chile, <a href="https://www.bcentral.cl/en/content/-/detalle/documento-de-trabajo-n-707">Avanzini y Jara (2013)</a> miden el riesgo común de los bancos con su rentabilidad y sus márgenes, no con la composición de sus créditos.</li>
+  </ul></details>
+</div>
+</main>
+<footer class="pie"><div class="hoja"><p>Elaborado por <a href="https://sebabecerra.github.io/es/">Sebastián Becerra</a> con datos públicos de la <a href="https://www.cmfchile.cl/">Comisión para el Mercado Financiero (CMF)</a>. No es una publicación oficial de la CMF.</p></div></footer>
+<script src="web/d3.min.js"></script>
+<script src="web/base.js?v=16"></script>
+<script src="web/monitor.js?v=17"></script>
+<script src="web/red.js?v=1"></script>
+</body>
+</html>

@@ -80,6 +80,7 @@ La clave de la [API de la CMF](https://api.cmfchile.cl/) es gratuita y va solo e
 |---|---|
 | `index.html`, `sectores.html`, `comunas.html`, `clima.html`, `sucursales.html` | Las cinco páginas de gráficos |
 | `catalogo.html`, `web/catalogo.js`, `web/catalogo.css` | El buscador de datos |
+| `experimental.html`, `web/red.js`, `web/red.css` | La red de bancos por cartera común. Se calcula en el navegador con `datos/sectores.json`, sin pasos extra al actualizar |
 | `codigo/catalogo.py` | Las descripciones de tablas y variables. Arma `datos/catalogo.json`. Si agregas un dato al monitor, descríbelo aquí |
 | `datos/cuentas.json` | Códigos de los balances y resultados de la CMF, con su nombre |
 | `web/estilo.css` | Colores y diseño |
