@@ -19,9 +19,9 @@ Los datos son públicos y vienen de la Comisión para el Mercado Financiero (CMF
 1. Abre `Dropbox/bancos/notebooks/CMF_bancos.ipynb`.
 2. Corre la celda **1 · Cargar el código**. Debe decir `✓ Código cargado`.
 3. Corre la celda **2 · Conectar**. Debe decir `✓ Conectado`.
-4. Corre la celda **⭐ Actualizar el monitor**.
+4. Corre la celda **⭐ Descargar todo**.
 
-La celda ⭐ baja solo lo que falta. Al final muestra hasta qué mes llegan los datos:
+La celda ⭐ baja solo lo que falta: primero lo del monitor y después las demás fuentes de la CMF. Si quieres solo el monitor, cambia `descargar_todo()` por `actualizar_monitor()`. A mitad de camino muestra hasta qué mes llegan los datos:
 
 ```
 El monitor queda con datos hasta:
@@ -31,8 +31,10 @@ El monitor queda con datos hasta:
   Solvencia              2026-09
   Crecimiento real (UF)  2026-10
 
-✓ Archivos listos para subir a GitHub
+✓ Archivo listo en la carpeta
 ```
+
+Al terminar, un resumen marca con ✓ o ⚠ cada paso.
 
 Que la solvencia quede un mes atrás es normal: la CMF la publica más tarde.
 
@@ -81,7 +83,7 @@ La clave de la [API de la CMF](https://api.cmfchile.cl/) es gratuita y va solo e
 | `web/monitor.js` | Los gráficos y las tablas |
 | `web/base.js` | Carga los datos y guarda los filtros |
 | `datos/panel_bancos.json` | Los datos: una fila por banco y mes |
-| `notebooks/CMF_bancos.ipynb` | Descarga los datos de la CMF |
+| `notebooks/CMF_bancos.ipynb` | El único notebook: descarga todos los datos de la CMF, también los que no están en el monitor |
 | `codigo/monitor.py` | Calcula los indicadores y arma `panel_bancos.json` |
 | `web/detalle.js` | Los gráficos de las otras cuatro páginas |
 | `datos/sectores.json`, `comunas.json`, `clima.json`, `sucursales.json` | Los datos de esas páginas |
