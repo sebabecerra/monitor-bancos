@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memorias de los bancos | Monitor bancario | Sebastián Becerra</title>
+<meta name="description" content="La memoria anual de cada banco en Chile, con enlace al documento original, y una comparación de las cifras que informan a la CMF.">
+<meta name="author" content="Sebastián Becerra">
+<meta property="og:title" content="Memorias de los bancos en Chile"><meta property="og:type" content="website"><meta property="og:url" content="https://sebabecerra.github.io/monitor-bancos/memorias.html"><meta property="og:description" content="La memoria anual de cada banco en Chile, con enlace al documento original, y una comparación de las cifras que informan a la CMF."><meta property="og:image" content="https://sebabecerra.github.io/img/bancos.jpg">
+<link rel="canonical" href="https://sebabecerra.github.io/monitor-bancos/memorias.html">
+<meta name="theme-color" content="#050608">
+<link rel="icon" href="web/favicon.png" type="image/png">
+<link rel="stylesheet" href="web/estilo.css?v=23">
+<link rel="stylesheet" href="web/memorias.css?v=1">
+</head>
+<body>
+<main class="hoja">
+<noscript><p>Esta página necesita JavaScript para mostrar las memorias.</p></noscript>
+<div class="mb">
+  <nav class="mb-menu" aria-label="Páginas del monitor"><a href="index.html">Bancos</a><a href="sectores.html">Sectores y regiones</a><a href="comunas.html">Mora por comuna</a><a href="clima.html">Riesgo climático</a><a href="sucursales.html">Sucursales</a><a href="memorias.html" aria-current="page">Memorias</a><a href="catalogo.html">Catálogo</a><a href="experimental.html">Experimental</a></nav>
+  <header class="mb-top">
+    <div>
+      <div class="marca"><a href="https://sebabecerra.github.io/es/" class="logo"><img src="web/logo.png" width="88" height="48" alt="SB, Sebastián Becerra"></a><h1 id="titulo">Memorias de los bancos</h1><a id="volver" href="https://sebabecerra.github.io/es/#projects">← Volver</a></div>
+      <p class="mb-lead">Las memorias anuales de cada banco, en su documento original, y una comparación de las cifras que cada uno informa a la CMF.</p>
+    </div>
+  </header>
+  <section class="mb-sec" aria-labelledby="t-mem">
+    <div><h2 id="t-mem">Abrir una memoria</h2><p class="mb-sub" id="m-sub">Cada año abre el PDF en el sitio del propio banco.</p></div>
+    <div class="mb-card" id="m-filas">Cargando…</div>
+  </section>
+  <section class="mb-sec" aria-labelledby="t-cif">
+    <div><h2 id="t-cif">Comparar lo que informan</h2><p class="mb-sub" id="c-sub"></p></div>
+    <div class="mb-ctl"><select class="dash-select" id="cual" aria-label="Cifra que se compara"></select></div>
+    <div class="mb-card" data-fuente="CMF, formulario de la norma 461, informado por cada banco"><h3 id="c-tit"></h3><p class="mb-sub" id="c-que"></p><div id="c-barras"></div></div>
+    <details><summary>Ver todas las cifras en una tabla</summary><div class="mb-card"><div class="mb-wrap"><table class="mm-tabla"><thead id="t-cab"></thead><tbody id="t-filas"></tbody></table></div></div></details>
+  </section>
+  <details id="metodo"><summary>De dónde sale y qué cuidar</summary><ul>
+    <li>Las memorias son documentos de cada banco. La norma pide que cada uno las mantenga en su propia web al menos cinco años. Por eso aquí van los enlaces y no copias, y por eso algunos bancos muestran más años que otros.</li>
+    <li>La CMF no publica en su sitio las memorias de los bancos, pero sí las de siete empresas que los controlan y que están inscritas en su registro. En esa página se elige el año y se aprieta Consultar. Faltan algunos años sueltos. Son memorias de la empresa completa, no solo del banco.</li>
+    <li>Las cifras sí las publica la CMF, en el <a href="https://www.cmfchile.cl/institucional/estadisticas/reporte_form_461.php">reporte del formulario de la norma 461</a>. Trae 14 bancos en 2025. No aparecen BICE, Bank of China, JP Morgan ni Tenpo.</li>
+    <li>Cada banco llena su formulario y puede contar distinto, por ejemplo con o sin filiales. Sirve para tener una idea, no para un ranking exacto.</li>
+    <li>“No informa” quiere decir que el banco dejó el dato como no aplicable. No es lo mismo que cero.</li>
+    <li>Gerencias suma las categorías alta gerencia y gerencia. El directorio cuenta solo a los titulares.</li>
+    <li>Los porcentajes de mujeres se calculan aquí con el número de personas que informa cada banco. El de personas capacitadas viene ya calculado por el banco.</li>
+    <li>Sanciones y multas son las que el banco informa por incumplimientos con sus clientes. No son todas las que ha recibido.</li>
+  </ul></details>
+</div>
+</main>
+<footer class="pie"><div class="hoja"><p>Elaborado por <a href="https://sebabecerra.github.io/es/">Sebastián Becerra</a> con datos públicos de la <a href="https://www.cmfchile.cl/">Comisión para el Mercado Financiero (CMF)</a> y enlaces a los sitios de los bancos. No es una publicación oficial de esas instituciones.</p></div></footer>
+<script src="web/memorias.js?v=1"></script>
+</body>
+</html>

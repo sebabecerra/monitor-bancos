@@ -58,6 +58,11 @@ T("accionistas", "Accionistas de los bancos", "Estructura", "Quiénes son los du
 V("accionistas", ("Participacion", "Participación de cada accionista", "", "%"), ("NumeroAcciones", "Número de acciones", "", "Acciones"))
 
 # ---------- Territorio ----------
+T("memorias", "Memorias anuales de los bancos", "Estructura", "El enlace a la memoria de cada banco en su propio sitio, y las cifras de personal, directorio y sanciones que cada uno informa a la CMF.",
+  ["Banco"], "Anual", "1999", "2025", "monitor", "Sitios de los bancos y CMF, norma 461", "https://www.cmfchile.cl/institucional/estadisticas/reporte_form_461.php", "Las cifras se pueden publicar citando a la CMF. Las memorias son de cada banco: enlazarlas, no copiarlas", "data/processed/cmf_extra/memorias_cifras.csv",
+  leer("data/processed/cmf_extra/memorias_cifras.csv", ""), "memorias.html", "Las cifras parten en 2024 con tres bancos y en 2025 son 14. Las llena cada banco, así que pueden no ser comparables.", "reporte anual sostenibilidad directorio gerencia")
+V("memorias", ("dotacion", "Personas que trabajan en el banco", "", "Personas", "2024"), ("mujeres", "Mujeres en el banco", "Parte del total de personas", "%", "2024"), ("mujeres_gerencia", "Mujeres en gerencias", "Alta gerencia y gerencia", "%", "2024"),
+  ("mujeres_directorio", "Mujeres en el directorio", "Solo titulares", "%", "2024"), ("capacitados", "Personal capacitado", "", "%", "2024"), ("sanciones_clientes", "Sanciones por temas de clientes", "Según informa el banco", "Número", "2024"), ("multas_clientes", "Multas por temas de clientes", "Según informa el banco", "Pesos", "2024"))
 T("sectores", "Crédito por sector, región y banco", "Territorio y sectores", "Cuánto presta cada banco en cada región a 23 sectores de la economía, más consumo y vivienda.",
   ["Banco", "Región", "Sector"], "Trimestral", "2012-08", "", "monitor", "CMF, BEST+", BEST + "datos/reportes", CITA, "data/processed/clima/credito_sector_region_banco.csv.gz",
   leer("data/processed/clima/credito_sector_region_banco.csv.gz", ""), "sectores.html", "Suma menos que las colocaciones de los balances: es otra medición. Ñuble aparece como región desde noviembre de 2018.", "colocaciones actividad económica")

@@ -1,0 +1,24 @@
+/* Página Memorias: tabla de enlaces y barras de comparación. Usa los colores de estilo.css. */
+.mb .mm-tabla{font-size:15px}
+.mm-tabla th{color:var(--color-fg-muted);font-weight:500}
+.mm-tabla tbody tr{cursor:default}
+.mm-tabla td a{display:inline-block;padding:4px 2px}
+.mm-tabla .nada{color:var(--color-fg-muted)}
+.mm-fila{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px;align-items:center;padding:5px 0;font-size:15px}
+.mm-pista{display:flex;align-items:center;gap:10px}
+.mm-barra{height:16px;min-width:2px;background:#4d8ae6;border-radius:0 4px 4px 0;flex:none}
+.mm-fila:hover .mm-barra{background:#78a8ef}
+.mm-fila.sin{color:var(--color-fg-muted)}
+#c-barras{padding-top:10px}
+@media(max-width:760px){.mm-fila{grid-template-columns:104px minmax(0,1fr);gap:10px;font-size:13px}.mb .mm-tabla{font-size:14px}}
+.mb-sec,.mb-sec>*{grid-template-columns:minmax(0,1fr);min-width:0}.mb-sec details .mb-card{margin-top:12px}
+.mm-tabla th{white-space:normal!important;vertical-align:bottom}
+@media(max-width:760px){.mb .mm-tabla td:first-child{white-space:normal;max-width:120px}.mb .mm-tabla th,.mb .mm-tabla td{padding:7px 6px}}
+.mm-banco{display:grid;grid-template-columns:210px minmax(0,1fr);gap:4px 20px;padding:14px 0;border-bottom:1px solid var(--color-border-line);font-size:15px}
+.mm-banco:last-child{border-bottom:0}
+.mm-nombre{font-weight:500;font-size:16px}
+.mm-sitio{font-weight:400;font-size:13px}
+.mm-anos{display:flex;flex-wrap:wrap;gap:2px 16px;align-content:flex-start}.mm-anos>a{padding:4px 0}
+.mm-cmf{flex-basis:100%;margin:4px 0 0;font-size:13px;color:var(--color-fg-muted)}
+.mm-banco .nada{color:var(--color-fg-muted)}
+@media(max-width:760px){.mm-banco{grid-template-columns:minmax(0,1fr)}.mm-nombre{display:flex;gap:14px;justify-content:space-between;align-items:baseline}.mm-anos{gap:4px 18px}.mm-anos>a{padding:7px 0}}
