@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mora por comuna | Monitor bancario | Sebastián Becerra</title>
+<meta name="description" content="Mora de 90 días o más por comuna y banco en Chile, con datos de la CMF desde 2008.">
+<meta name="author" content="Sebastián Becerra">
+<meta property="og:title" content="Mora por comuna"><meta property="og:type" content="website"><meta property="og:url" content="https://sebabecerra.github.io/monitor-bancos/comunas.html"><meta property="og:description" content="Mora de 90 días o más por comuna y banco en Chile, con datos de la CMF desde 2008."><meta property="og:image" content="https://sebabecerra.github.io/img/bancos.jpg">
+<link rel="canonical" href="https://sebabecerra.github.io/monitor-bancos/comunas.html">
+<meta name="theme-color" content="#050608">
+<link rel="icon" href="web/favicon.png" type="image/png">
+<link rel="stylesheet" href="web/estilo.css?v=18">
+</head>
+<body data-pagina="comunas">
+<main class="hoja">
+<noscript><p>Este monitor necesita JavaScript para mostrar los gráficos.</p></noscript>
+<div class="mb">
+  <nav class="mb-menu" aria-label="Páginas del monitor"><a href="index.html">Bancos</a><a href="sectores.html">Sectores y regiones</a><a href="comunas.html" aria-current="page">Mora por comuna</a></nav>
+  <header class="mb-top">
+    <div>
+      <div class="marca"><a href="https://sebabecerra.github.io/es/" class="logo"><img src="web/logo.png" width="88" height="48" alt="SB, Sebastián Becerra"></a><h1 id="titulo">Mora por comuna</h1><a id="volver" href="https://sebabecerra.github.io/es/#projects">← Volver</a></div>
+      <p class="mb-lead">Qué parte de la deuda bancaria de cada comuna lleva 90 días o más de atraso.</p>
+    </div>
+    <div class="mb-ctl" id="filtros">
+      <select class="dash-select uno" data-draw="banco" aria-label="Institución" data-source="panel"></select>
+      <div class="mb-chips dos" data-draw="chips" role="group" aria-label="Bancos en comparación"></div>
+      <select class="dash-select" data-draw="agregar" aria-label="Agregar un banco para comparar" data-source="panel"></select>
+      <div class="mb-seg" role="group" aria-label="Período de los gráficos">
+        <button type="button" data-anios="3" aria-pressed="false">3 años</button>
+        <button type="button" data-anios="5" aria-pressed="true">5 años</button>
+        <button type="button" data-anios="2008" aria-pressed="false">Desde 2008</button>
+      </div>
+    </div>
+  </header>
+  <section class="mb-sec" id="comunas">
+    <p class="mb-sub" data-draw="dnota" data-g="comunas"></p>
+    <div class="mb-ctl"><select class="dash-select" data-draw="selregc" aria-label="Región de las comunas"></select><select class="dash-select" data-draw="selcomuna" aria-label="Comuna"></select><div class="mb-seg" role="group" aria-label="Orden de las comunas" data-draw="ordcom"></div></div>
+    <div class="mb-grid">
+    <div class="mb-card" id="d-rank"><h3 data-draw="dtit" data-g="rankcom"></h3><p class="mb-sub" data-draw="dsub" data-g="rankcom"></p><div class="mb-leg" data-draw="dleg" data-g="rankcom"></div><div class="mb-box tall dash-skeleton" data-draw="rankcom"></div></div>
+    <div class="mb-card" id="d-evcom"><h3 data-draw="dtit" data-g="evcom"></h3><p class="mb-sub" data-draw="dsub" data-g="evcom"></p><div class="mb-leg" data-draw="dleg" data-g="evcom"></div><div class="mb-box tall dash-skeleton" data-draw="evcom"></div></div>
+    </div>
+  </section>
+
+  <details id="metodo"><summary>Cómo se calcula y qué cuidar al leerlo</summary><ul>
+    <li>Mora por comuna: archivo “Morosidad por comuna” de la CMF, mensual desde enero de 2008. Es la deuda con 90 días o más de atraso sobre toda la deuda registrada en la comuna. Da un nivel más bajo que la mora de la página Bancos, así que no se deben mezclar. No separa empresas de personas. La lista deja fuera las comunas con poca deuda, donde un solo crédito cambia el resultado.</li>
+    <li>La deuda por comuna puede estar registrada donde está la oficina del banco y no donde vive o trabaja el deudor: Santiago y Las Condes concentran cerca de dos tercios del total.</li>
+  </ul></details>
+</div>
+</main>
+<footer class="pie"><div class="hoja"><p>Elaborado por <a href="https://sebabecerra.github.io/es/">Sebastián Becerra</a> con datos públicos de la <a href="https://www.cmfchile.cl/">Comisión para el Mercado Financiero (CMF)</a>. No es una publicación oficial de la CMF.</p></div></footer>
+<script src="web/d3.min.js"></script>
+<script src="web/base.js?v=15"></script>
+<script src="web/monitor.js?v=15"></script>
+<script src="web/detalle.js?v=2"></script>
+</body>
+</html>

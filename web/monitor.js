@@ -81,7 +81,7 @@ dash.draw('cresumen', (el) => {
 });
 dash.draw('cifras', (el) => {
   if (!compara()) { el.replaceChildren(); return; }
-  const F = finales(), cols = [real ? ['coloc', 1] : ['coloc', 1, 1e6], ['cuota', 1], ['g_coloc', 1], real ? ['util12', 1] : ['util12', 0, 1e3], ['roe', 1], ['mora', 2], ['efic', 1], ['iac_u', 1]];
+  const F = finales(), cols = [real ? ['coloc', 1] : ['coloc', 1, 1e6], ['cuota', 1], ['g_coloc', 1], real ? ['util12', 1] : ['util12', 0, 1e3], ['roe', 1], ['mora', 2], ['efic', 1], ['iac_u', 1], ['holg_u', 1]];
   el.replaceChildren(...[...lista(), '999'].map((b) => { const tr = document.createElement('tr'), a = document.createElement('td'), x = F[b] || {}, i = raya(b); i.style.marginRight = '10px'; a.append(i, nombreDe(b)); tr.append(a);
     cols.forEach(([k, d, v = 1]) => { const td = document.createElement('td'); td.textContent = N(x[k] == null ? null : x[k] / v, d); tr.append(td); }); return tr; }));
 });
@@ -144,12 +144,16 @@ const G = {
   margen: {s: [['mi_ing', 'Ganados'], ['mi_gas', 'Pagados'], ['mi_net', 'Margen']], u: '%', d: 2, cero: true},
   fondeo: {s: [['vista', 'A la vista'], ['plazo', 'A plazo'], ['bonos', 'Bonos']], div: 1e6, dR: 0, u: '', cero: true}, apal: {par: 'apal', u: '%', cero: true},
   solv: {par: 'iac', u: '%', corta: '2002-06', techo: 40, marca: ['2020-12']},
-  calidad: {s: [['iac', 'Patrimonio efectivo'], ['t1', 'Capital nivel 1'], ['cet1', 'Capital básico, CET1']], u: '%', corta: '2020-12', techo: 40, marca: []}
+  calidad: {s: [['iac', 'Patrimonio efectivo'], ['t1', 'Capital nivel 1'], ['cet1', 'Capital básico, CET1']], u: '%', corta: '2020-12', techo: 40, marca: []},
+  holgura: {par: 'holg', u: ' pp', d: 2, corta: '2021-12', techo: 20, cero: true, marca: []},
+  usocap: {apila: true, d: 2, u: '%', corta: '2021-12', techo: 40, marca: [], fin: 'holg', total: 'Capital básico, CET1', col: [1, 3, 5, 0], s: [['ho_min', 'Mínimos'], ['ho_car', 'Cargos sistémico y de supervisión'], ['ho_col', 'Colchones'], ['holg', 'Holgura']]}
 };
 /* Qué muestra cada tarjeta al comparar: una línea por banco (k), una por banco según la cartera elegida (car) o una tabla del último mes (tab). */
 const porCartera = (p, tot) => ({tot, com: p + 'com', viv: p + 'viv', con: p + 'con'});
 const NCAR = {tot: 'Total', com: 'Comercial', viv: 'Vivienda', con: 'Consumo'}, DEL = {tot: 'las colocaciones totales', com: 'la cartera comercial', viv: 'la cartera de vivienda', con: 'la cartera de consumo'};
 const deActivos = (k) => (r) => r.activos ? r[k] / r.activos * 100 : null;
+/* Último dato publicado de una columna que sale más tarde que el resto. */
+const ultimoDe = (k) => (r) => { const z = (serie(r.banco, true) || []).slice(-4).filter((x) => x[k] != null).at(-1); return z ? z[k] : null; };
 const CMP = {
   cartera: {k: 'cuota', t: 'Participación de mercado en el tiempo', s: '% de las colocaciones del sistema', u: '%', sis: false},
   crec: {car: porCartera('g_', 'g_coloc'), t: 'Crecimiento', s: () => `Variación ${real ? 'real' : 'nominal'} en 12 meses de ${DEL[cartera]}, %. Se corta en ±60%`, u: '%', recorte: 60},
@@ -164,6 +168,8 @@ const CMP = {
   apal: {k: 'apal', t: 'Patrimonio sobre activos', s: 'Razón contable, %. No es el indicador de Basilea', u: '%', cero: true},
   solv: {k: 'iac', t: 'Solvencia', s: 'Índice de adecuación de capital: patrimonio efectivo, % de los activos ponderados por riesgo. Desde junio de 2002. Se corta en 40%', u: '%', corta: '2002-06', techo: 40, marca: ['2020-12']},
   calidad: {k: 'cet1', t: 'Capital básico, CET1', s: 'El capital de mejor calidad, % de los activos ponderados por riesgo. Desde diciembre de 2020. Se corta en 40%', u: '%', corta: '2020-12', techo: 40, marca: []},
+  holgura: {k: 'holg', t: 'Holgura de capital', s: 'Capital básico que sobra después de cumplir todas las exigencias, puntos porcentuales de los activos ponderados por riesgo. Desde diciembre de 2021. Se corta en 20', u: ' pp', d: 2, corta: '2021-12', techo: 20, cero: true, marca: []},
+  usocap: {t: 'En qué se ocupa el capital básico', s: 'Último dato publicado, % de los activos ponderados por riesgo', tab: [['Mínimos', ultimoDe('ho_min'), 2], ['Cargos sistémico y de supervisión', ultimoDe('ho_car'), 2], ['Colchones', ultimoDe('ho_col'), 2], ['Holgura', ultimoDe('holg'), 2]]},
   comex: {t: 'Qué empuja el crédito comercial', s: () => `Último mes. Aporte al crecimiento ${real ? 'real' : 'nominal'} en 12 meses, puntos porcentuales`, tab: [['Comercio exterior', 'inc_comex', 1], ['Resto comercial', 'inc_resto', 1], ['Crecimiento total', 'g_com', 1]]},
   tarjetas: {t: 'Qué empuja el crédito de consumo', s: () => `Último mes. Aporte al crecimiento ${real ? 'real' : 'nominal'} en 12 meses, puntos porcentuales`, tab: [['Créditos en cuotas', 'inc_cuo', 1], ['Tarjetas de crédito', 'inc_tar', 1], ['Líneas y otros', 'inc_ocon', 1], ['Crecimiento total', 'g_con', 1]]},
   utilidad: {t: 'Qué explica la utilidad', s: 'Último mes. Resultado de 12 meses, % de los activos promedio', tab: [['Intereses y reajustes', 'ut_int', 2], ['Comisiones', 'ut_com', 2], ['Financiero y otros', 'ut_otro', 2], ['Gastos operacionales', 'ut_gas', 2], ['Provisiones', 'ut_prov', 2], ['Impuestos', 'ut_imp', 2], ['ROA', 'roa', 2]]},
@@ -204,6 +210,7 @@ dash.draw('g', (el) => {
   const cmp = compara() ? CMP[el.dataset.g] : null; if (cmp?.tab) { tablaCmp(el, cmp); return; }
   const g = cmp || G[el.dataset.g], b = elegido(), div = real ? 1 : g.div || 1, d = real && g.dR != null ? g.dR : g.d ?? 1;
   let base = serie(cmp ? '999' : b, g.todo) || []; if (g.corta) base = base.filter((r) => r.fecha >= g.corta);
+  if (g.fin) base = base.filter((r) => r[g.fin] != null);
   const mk = (rows, k, n, c, w) => ({n, c, w, p: rows.map((r) => ({f: r.fecha, x: fecha(r.fecha), v: r[k] == null ? null : r[k] / div}))});
   let S;
   if (cmp) {
@@ -248,7 +255,7 @@ dash.draw('g', (el) => {
       guia.style('display', null).attr('x1', x(fecha(f))).attr('x2', x(fecha(f)));
       const it = S.map((s) => ({n: s.n, c: s.c, v: s.p.find((q) => q.f === f)?.v})).filter((z) => z.v != null).map((z) => ({...z, o: z.v, v: N(z.v, d) + g.u}));
       if (cmp) it.sort((p, q) => q.o - p.o);
-      if (g.apila) it.push({n: 'Total', v: N(d3.sum(S, (s) => s.p[i].v || 0), d) + g.u});
+      if (g.apila) it.push({n: g.total || 'Total', v: N(d3.sum(S, (s) => s.p[i].v || 0), d) + g.u});
       if (prom != null) it.push({n: 'Promedio propio desde 2010', v: N(prom) + '%'});
       lineasTip(t, mesTxt(f), it); ubica(t, el, x(fecha(f)), 8);
     }).on('pointerleave', () => { guia.style('display', 'none'); t.style('display', 'none'); });
@@ -300,7 +307,7 @@ let orden = {k: 'coloc', s: -1};
 const DEC = {coloc: 0, util12: 0, mora: 2, prov: 2, cuota: 2};
 dash.draw('tabla', (el) => {
   const u = dash.data('ultimo'); if (u.status !== 'ok' || !u.data) { el.replaceChildren(); return; }
-  const {k, s} = orden, cols = ['nombre', 'coloc', 'cuota', 'g_coloc', 'util12', 'roe', 'efic', 'mora', 'prov', 'apal', 'iac_u'];
+  const {k, s} = orden, cols = ['nombre', 'coloc', 'cuota', 'g_coloc', 'util12', 'roe', 'efic', 'mora', 'prov', 'apal', 'iac_u', 'holg_u'];
   const rows = ultimos().sort((a, b) => a[k] == null ? 1 : b[k] == null ? -1 : k === 'nombre' ? s * a[k].localeCompare(b[k], 'es') : s * (a[k] - b[k]));
   el.replaceChildren(...rows.map((r) => { const tr = document.createElement('tr'); tr.dataset.key = r.nombre; tr.tabIndex = 0; if (lista().includes(r.banco)) tr.className = 'on';
     const ir = () => toca(r.banco); tr.onclick = ir; tr.onkeydown = (e) => { if (e.key === 'Enter') ir(); };
@@ -314,3 +321,4 @@ document.querySelectorAll('#tabla-bancos th').forEach((th) => th.querySelectorAl
 /* Lo que usa detalle.js para dibujar con el mismo estilo. */
 dash.util = {N, plata, mesTxt, fecha, C, RAYA, ranura, lista, elegido, compara, nombreDe, tono, raya, serie, vacio, listo, tip, ubica, lineasTip, ejes, ultimos, esReal: () => real};
 })();
+if (document.getElementById('evolucion')) dash.iniciar('datos/panel_bancos.json');

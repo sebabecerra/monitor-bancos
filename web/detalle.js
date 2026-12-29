@@ -1,4 +1,4 @@
-/* Crédito por sector y región, y mora por comuna. Los datos los arma codigo/detalle.py y se cargan al acercarse a cada sección. */
+/* Crédito por sector y región, y mora por comuna. Cada página usa un solo archivo, que arma codigo/detalle.py. */
 (() => {
 const {N, plata, mesTxt, fecha, C, RAYA, ranura, lista, elegido, compara, nombreDe, tono, raya, serie, vacio, listo, tip, ubica, lineasTip, ejes, esReal} = dash.util;
 const GRIS = 'var(--cds-chart-muted)', SEC = {r: '', s: 'Agricultura y ganadería'}, COM = {r: '', c: '', o: 'alta'};
@@ -117,15 +117,14 @@ const TX = {
 };
 const texto = (j) => (el) => { const [id, ...f] = TX[el.dataset.g], D = datos(id); el.textContent = D ? f[j](D) : ''; };
 dash.draw('dtit', texto(0)); dash.draw('dsub', texto(1));
-dash.draw('dnota', (el) => { const D = datos(el.dataset.g); el.textContent = !D ? '' : el.dataset.g === 'sectores' ? `Datos de ${mesTxt(D.periodos.at(-1))}. Fuente: CMF, colocaciones por actividad económica y región.` : `Datos de ${mesTxt(D.periodos.at(-1))}. Mide distinto que la mora de arriba y su nivel es más bajo. La deuda puede estar registrada en la oficina del banco y no donde vive el deudor. Fuente: CMF, morosidad por comuna.`; });
+dash.draw('dnota', (el) => { const D = datos(el.dataset.g); el.textContent = !D ? '' : el.dataset.g === 'sectores' ? `Datos de ${mesTxt(D.periodos.at(-1))}. Fuente: CMF, colocaciones por actividad económica y región.` : `Datos de ${mesTxt(D.periodos.at(-1))}. Mide distinto que la mora de la página Bancos y su nivel es más bajo. La deuda puede estar registrada en la oficina del banco y no donde vive el deudor. Fuente: CMF, morosidad por comuna.`; });
 dash.draw('dleg', (el) => {
   const barra = el.dataset.g.startsWith('bar') || el.dataset.g === 'rankcom';
   if (dash.data('panel').status !== 'ok' || !compara() && elegido() === '999') { el.replaceChildren(); return; }
   el.replaceChildren(...bancos().map((b) => { const s = document.createElement('span'); if (compara()) s.append(raya(b)); else { const i = document.createElement('i'); i.style.background = barra && b === '999' ? 'var(--color-fg)' : color(b); if (barra && b === '999') i.style.width = '3px'; s.append(i); } s.append(nombreDe(b)); return s; }));
 });
 
-/* Cada archivo se pide cuando su sección está cerca de la pantalla. */
-const ver = new IntersectionObserver((e) => e.forEach((x) => { if (x.isIntersecting) { ver.unobserve(x.target); dash.cargar(x.target.id, `datos/${x.target.id}.json`); } }), {rootMargin: '800px'});
-['sectores', 'comunas'].forEach((id) => ver.observe(document.getElementById(id)));
+/* Estas series no parten antes de 2008: "Desde 1998" en la otra página equivale aquí a toda la serie. */
+dash.onData(() => { if (dash.params().anios === 0) document.querySelector('.mb-seg [data-anios="2008"]')?.setAttribute('aria-pressed', 'true'); });
 })();
-dash.iniciar('datos/panel_bancos.json');
+{ const id = document.body.dataset.pagina; dash.iniciar(`datos/${id}.json`, id); }

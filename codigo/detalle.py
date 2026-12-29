@@ -1,6 +1,7 @@
-"""Arma sectores.json y comunas.json para el monitor.
+"""Arma sectores.json y comunas.json, los datos de sectores.html y comunas.html.
 Entradas (bancos/data/processed/clima): credito_sector_region_banco.csv.gz y mora_comuna_banco.csv.gz, bajados del sitio de la CMF.
 Montos en millones de pesos nominales. Cada serie va como [clave, posición del primer período, valores].
+Los nombres de los bancos y la UF salen de panel_bancos.json, que debe estar en la carpeta de salida.
 Uso: python detalle.py [carpeta clima] [carpeta de salida]"""
 import json, sys
 from pathlib import Path
@@ -29,6 +30,13 @@ num = lambda x: int(x) if float(x).is_integer() else round(float(x), 1)
 def escribe(nombre, d):
     f = S/nombre; f.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"✓ {nombre}: {f.stat().st_size/1e6:.1f} MB, hasta {d['periodos'][-1]}")
+panel = json.loads((S/"panel_bancos.json").read_text(encoding="utf-8"))["rows"]
+NOMBRE, UF = {x["banco"]: x["nombre"] for x in panel}, {x["fecha"]: x["uf"] for x in panel if x["banco"] == "999"}
+def filas_panel(t, col, mes):
+    """Los bancos del último período, con el mismo formato que usa la página principal."""
+    v = t[t.periodo == t.periodo.max()].groupby("b")[col].sum()
+    v = {**{b: x for b, x in v.items() if b in NOMBRE}, "999": v.sum()}
+    return [{"fecha": mes, "banco": b, "nombre": NOMBRE[b], "coloc": round(x), "uf": UF[mes]} for b, x in v.items()]
 aamm = lambda p: f"{p // 100}-{p % 100:02}"
 
 a = pd.read_csv(E/"credito_sector_region_banco.csv.gz")
@@ -36,7 +44,7 @@ sec = list(SECTOR.values())
 a["b"], a["r"], a["s"] = codigo(a, "banco", BANCO), region(a), codigo(a, "sector", {k: sec.index(v) for k, v in SECTOR.items()})
 w = a.pivot_table(index=["b","r","s"], columns="periodo", values="monto_mm", aggfunc="sum", fill_value=0).sort_index(axis=1)
 filas = [[b, int(r), int(s), *corta([num(x) for x in v])] for (b, r, s), v in zip(w.index, w.values) if v.any()]
-escribe("sectores.json", {"periodos": [aamm(p) for p in w.columns], "regiones": REGION, "sectores": sec, "series": filas})
+escribe("sectores.json", {"periodos": [aamm(p) for p in w.columns], "regiones": REGION, "sectores": sec, "rows": filas_panel(a, "monto_mm", aamm(w.columns[-1])), "series": filas})
 
 m = pd.read_csv(E/"mora_comuna_banco.csv.gz")
 m["b"], m["r"] = codigo(m, "banco", BANCO), region(m)
@@ -48,4 +56,4 @@ filas = []
 for (b, c), d, x in zip(g["deuda"].index, g["deuda"].values, g["mora_90_o_mas"].loc[g["deuda"].index].values):
     q = corta([round(v) for v in d])
     if q: filas.append([b, int(c), q[0], q[1], [num(round(v, 1)) for v in x[q[0]:q[0] + len(q[1])]]])
-escribe("comunas.json", {"periodos": [aamm(p) for p in g["deuda"].columns], "regiones": REGION, "comunas": [[n, int(r)] for n, r in zip(com.comuna, com.r)], "series": filas})
+escribe("comunas.json", {"periodos": [aamm(p) for p in g["deuda"].columns], "regiones": REGION, "comunas": [[n, int(r)] for n, r in zip(com.comuna, com.r)], "rows": filas_panel(m, "deuda", aamm(g["deuda"].columns[-1])), "series": filas})

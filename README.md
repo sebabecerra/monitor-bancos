@@ -69,7 +69,7 @@ La clave de la [API de la CMF](https://api.cmfchile.cl/) es gratuita y va solo e
 
 | Archivo | Qué hace |
 |---|---|
-| `index.html` | La página |
+| `index.html`, `sectores.html`, `comunas.html` | Las tres páginas |
 | `web/estilo.css` | Colores y diseño |
 | `web/monitor.js` | Los gráficos y las tablas |
 | `web/base.js` | Carga los datos y guarda los filtros |
@@ -77,7 +77,7 @@ La clave de la [API de la CMF](https://api.cmfchile.cl/) es gratuita y va solo e
 | `notebooks/CMF_bancos.ipynb` | Descarga los datos de la CMF |
 | `codigo/monitor.py` | Calcula los indicadores y arma `panel_bancos.json` |
 | `web/detalle.js` | Crédito por sector y región, y mora por comuna |
-| `datos/sectores.json`, `datos/comunas.json` | Los datos de esas dos secciones |
+| `datos/sectores.json`, `datos/comunas.json` | Los datos de esas dos páginas |
 | `codigo/detalle.py` | Arma esos dos archivos con los de `bancos/data/processed/clima` |
 | `codigo/mora_abr_may_2019.csv` | Mora de abril y mayo de 2019, tomada del reporte mensual de la CMF |
 
@@ -97,6 +97,7 @@ El notebook usa la copia de `monitor.py` que está en `Dropbox/bancos/data/proce
 - Comercial y consumo antes de 2004 están empalmados: es una estimación.
 - La CMF cambió el plan de cuentas en enero de 2008 y en enero de 2022. Las series se empalmaron y pueden tener saltos.
 - La solvencia cambia de norma en diciembre de 2020, a Basilea III.
+- La holgura de capital parte en diciembre de 2021. La del sistema es un promedio propio, no un dato de la CMF.
 - La mora de 90 días o más del banco con filiales parte en enero de 2019.
 
 El detalle de cada cálculo está al final de la página, en "Cómo se calcula".

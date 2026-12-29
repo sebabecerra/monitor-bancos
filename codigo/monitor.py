@@ -121,13 +121,14 @@ for x in pd.read_csv(AQUI/"mora_abr_may_2019.csv", dtype={"banco": str}).itertup
         for m, base, pct in (("m_tot","coloc",x.total),("m_com","com",x.comercial),("m_viv","viv",x.vivienda),("m_con","con",x.consumo)):
             t.loc[k, m] = pct/100*t.loc[k, base]
 # Solvencia: solvencia.csv lo arma capital() en el notebook. Hasta nov. 2020 viene de la API; después, de los Excel de Basilea III.
-SOLV = {"IAC": "iac", "Nivel1_APR": "t1", "CET1_APR": "cet1", "CET1_activos": "cet1_act"}
+SOLV = {"IAC": "iac", "Nivel1_APR": "t1", "CET1_APR": "cet1", "CET1_activos": "cet1_act",
+        "Holgura": "holg", "CB_min": "ho_min", "CB_cargos": "ho_car", "CB_colchones": "ho_col"}   # desde dic. 2021, % de los activos ponderados por riesgo
 f = D/"processed"/"capital"/"solvencia.csv"
 if f.exists():
     c = pd.read_csv(f, dtype={"Banco": str})
     c.index = pd.MultiIndex.from_arrays([c.Banco, pd.PeriodIndex(c.Anho.astype(str)+"-"+c.Mes.astype(str).str.zfill(2), freq="M")], names=["banco","per"])
     t.index.names = ["banco","per"]
-    t = t.join(c[list(SOLV)].rename(columns=SOLV), how="left")
+    t = t.join(c.reindex(columns=list(SOLV)).rename(columns=SOLV), how="left")
 for c in SOLV.values(): t[c] = t[c] if c in t else float("nan")
 t.index.names = ["banco","per"]
 # UF del último día de cada mes: su variación en 12 meses convierte el crecimiento nominal en real
@@ -214,6 +215,7 @@ for b, g in t.groupby(level=0):
     for c in ("com","viv","con"): r["cob_"+c] = (-g["p_"+c]/g["m_"+c]*100).where(g["m_"+c] > 0).round(1)
     for c in SOLV.values(): r[c] = g[c].round(2)
     r["iac_u"] = g.iac.ffill(limit=3).round(2)              # último dato: la solvencia sale uno o dos meses después que el resto
+    r["holg_u"] = g.holg.ffill(limit=3).round(2)
     r["cobertura"] = (-g["prov"]/g.m_tot*100).where(g.m_tot > 0).round(1)
     r["d_mora"] = (r.mora - r.mora.shift(12)).round(2)
     r["d_roe"] = (r.roe - r.roe.shift(12)).round(2)

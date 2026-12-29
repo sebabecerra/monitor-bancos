@@ -10,12 +10,13 @@
 <link rel="canonical" href="https://sebabecerra.github.io/monitor-bancos/">
 <meta name="theme-color" content="#050608">
 <link rel="icon" href="web/favicon.png" type="image/png">
-<link rel="stylesheet" href="web/estilo.css?v=17">
+<link rel="stylesheet" href="web/estilo.css?v=18">
 </head>
 <body>
 <main class="hoja">
 <noscript><p>Este monitor necesita JavaScript para mostrar los gráficos.</p></noscript>
 <div class="mb">
+  <nav class="mb-menu" aria-label="Páginas del monitor"><a href="index.html" aria-current="page">Bancos</a><a href="sectores.html">Sectores y regiones</a><a href="comunas.html">Mora por comuna</a></nav>
   <header class="mb-top">
     <div>
       <div class="marca"><a href="https://sebabecerra.github.io/es/" class="logo"><img src="web/logo.png" width="88" height="48" alt="SB, Sebastián Becerra"></a><h1 id="titulo">Monitor del sector bancario chileno</h1><a id="volver" href="https://sebabecerra.github.io/es/#projects">← Volver</a></div>
@@ -40,8 +41,8 @@
 
   <section class="mb-card dos" id="cifras">
     <h2>Cifras del último mes</h2>
-    <p class="mb-sub">La solvencia es el último dato publicado, que sale más tarde que el resto.</p>
-    <div class="mb-wrap"><table data-source="ultimo" data-row-key="nombre"><thead><tr><th scope="col">Banco</th><th scope="col">Colocaciones, <span data-draw="txt" data-n="billones $" data-r="millones UF"></span></th><th scope="col">Mercado, %</th><th scope="col">Crecimiento, %</th><th scope="col">Utilidad 12 m, <span data-draw="txt" data-n="miles de mill. $" data-r="millones UF"></span></th><th scope="col">ROE, %</th><th scope="col">Mora 90+, %</th><th scope="col">Eficiencia, %</th><th scope="col">Solvencia, %</th></tr></thead><tbody data-draw="cifras"></tbody></table></div>
+    <p class="mb-sub">La solvencia y la holgura son el último dato publicado, que sale más tarde que el resto.</p>
+    <div class="mb-wrap"><table data-source="ultimo" data-row-key="nombre"><thead><tr><th scope="col">Banco</th><th scope="col">Colocaciones, <span data-draw="txt" data-n="billones $" data-r="millones UF"></span></th><th scope="col">Mercado, %</th><th scope="col">Crecimiento, %</th><th scope="col">Utilidad 12 m, <span data-draw="txt" data-n="miles de mill. $" data-r="millones UF"></span></th><th scope="col">ROE, %</th><th scope="col">Mora 90+, %</th><th scope="col">Eficiencia, %</th><th scope="col">Solvencia, %</th><th scope="col">Holgura, pp</th></tr></thead><tbody data-draw="cifras"></tbody></table></div>
   </section>
   <section class="mb-kpis uno" id="indicadores">
     <div class="mb-card mb-kpi" id="kpi-coloc" data-embeddable><h3>Colocaciones</h3><div class="v" data-draw="val" data-k="coloc" data-source="foco" data-field="coloc" data-row="0">—</div><div class="d"><span data-draw="dif" data-k="g_coloc" data-source="foco" data-field="g_coloc" data-row="0">—</span> en 12 meses, <span data-draw="txt" data-n="nominal" data-r="real"></span></div><div class="mb-spark" data-draw="spark" data-k="coloc" data-source="panel"></div></div>
@@ -71,25 +72,8 @@
     <div class="mb-card" id="g-apal" data-source="panel" data-embeddable><h3 class="uno">Patrimonio sobre activos</h3><p class="mb-sub uno">Razón contable, %. No es el indicador de Basilea</p><div class="mb-leg uno" data-draw="leg"></div><div class="mb-cab dos"><h3 data-draw="ctit" data-g="apal"></h3></div><p class="mb-sub dos" data-draw="csub" data-g="apal"></p><div class="mb-leg dos" data-draw="cleg" data-g="apal"></div><div class="mb-box dash-skeleton" data-draw="g" data-g="apal"></div></div>
     <div class="mb-card" id="g-solv" data-source="panel" data-embeddable><h3 class="uno">Solvencia</h3><p class="mb-sub uno">Índice de adecuación de capital: patrimonio efectivo, % de los activos ponderados por riesgo. Desde junio de 2002. Se corta en 40%</p><div class="mb-leg uno" data-draw="leg"></div><div class="mb-cab dos"><h3 data-draw="ctit" data-g="solv"></h3></div><p class="mb-sub dos" data-draw="csub" data-g="solv"></p><div class="mb-leg dos" data-draw="cleg" data-g="solv"></div><div class="mb-box dash-skeleton" data-draw="g" data-g="solv"></div></div>
     <div class="mb-card" id="g-calidad" data-source="panel" data-embeddable><h3 class="uno">Calidad del capital</h3><p class="mb-sub uno">% de los activos ponderados por riesgo. Desde diciembre de 2020. Se corta en 40%</p><div class="mb-leg uno"><span><i class="c0"></i>Patrimonio efectivo</span><span><i class="c1"></i>Capital nivel 1</span><span><i class="c2"></i>Capital básico, CET1</span></div><div class="mb-cab dos"><h3 data-draw="ctit" data-g="calidad"></h3></div><p class="mb-sub dos" data-draw="csub" data-g="calidad"></p><div class="mb-leg dos" data-draw="cleg" data-g="calidad"></div><div class="mb-box dash-skeleton" data-draw="g" data-g="calidad"></div></div>
-  </section>
-
-  <section class="mb-sec" id="sectores">
-    <div><h2>Crédito por sector y región</h2><p class="mb-sub" data-draw="dnota" data-g="sectores"></p></div>
-    <div class="mb-ctl"><select class="dash-select" data-draw="selregion" aria-label="Región"></select><select class="dash-select" data-draw="selsector" aria-label="Sector económico"></select></div>
-    <div class="mb-grid">
-    <div class="mb-card" id="d-sector"><h3 data-draw="dtit" data-g="barsector"></h3><p class="mb-sub" data-draw="dsub" data-g="barsector"></p><div class="mb-leg" data-draw="dleg" data-g="barsector"></div><div class="mb-box tall dash-skeleton" data-draw="barsector"></div></div>
-    <div class="mb-card" id="d-region"><h3 data-draw="dtit" data-g="barregion"></h3><p class="mb-sub" data-draw="dsub" data-g="barregion"></p><div class="mb-leg" data-draw="dleg" data-g="barregion"></div><div class="mb-box tall dash-skeleton" data-draw="barregion"></div></div>
-    <div class="mb-card mb-full" id="d-peso"><h3 data-draw="dtit" data-g="evsector"></h3><p class="mb-sub" data-draw="dsub" data-g="evsector"></p><div class="mb-leg" data-draw="dleg" data-g="evsector"></div><div class="mb-box dash-skeleton" data-draw="evsector"></div></div>
-    </div>
-  </section>
-
-  <section class="mb-sec" id="comunas">
-    <div><h2>Mora por comuna</h2><p class="mb-sub" data-draw="dnota" data-g="comunas"></p></div>
-    <div class="mb-ctl"><select class="dash-select" data-draw="selregc" aria-label="Región de las comunas"></select><select class="dash-select" data-draw="selcomuna" aria-label="Comuna"></select><div class="mb-seg" role="group" aria-label="Orden de las comunas" data-draw="ordcom"></div></div>
-    <div class="mb-grid">
-    <div class="mb-card" id="d-rank"><h3 data-draw="dtit" data-g="rankcom"></h3><p class="mb-sub" data-draw="dsub" data-g="rankcom"></p><div class="mb-leg" data-draw="dleg" data-g="rankcom"></div><div class="mb-box tall dash-skeleton" data-draw="rankcom"></div></div>
-    <div class="mb-card" id="d-evcom"><h3 data-draw="dtit" data-g="evcom"></h3><p class="mb-sub" data-draw="dsub" data-g="evcom"></p><div class="mb-leg" data-draw="dleg" data-g="evcom"></div><div class="mb-box tall dash-skeleton" data-draw="evcom"></div></div>
-    </div>
+    <div class="mb-card" id="g-holgura" data-source="panel" data-embeddable><h3 class="uno">Holgura de capital</h3><p class="mb-sub uno">Capital básico que sobra después de cumplir todas las exigencias, puntos porcentuales de los activos ponderados por riesgo. Desde diciembre de 2021. Se corta en 20</p><div class="mb-leg uno" data-draw="leg"></div><div class="mb-cab dos"><h3 data-draw="ctit" data-g="holgura"></h3></div><p class="mb-sub dos" data-draw="csub" data-g="holgura"></p><div class="mb-leg dos" data-draw="cleg" data-g="holgura"></div><div class="mb-box dash-skeleton" data-draw="g" data-g="holgura"></div></div>
+    <div class="mb-card" id="g-usocap" data-source="panel" data-embeddable><h3 class="uno">En qué se ocupa el capital básico</h3><p class="mb-sub uno">% de los activos ponderados por riesgo. Lo que queda arriba es la holgura. Se corta en 40%</p><div class="mb-leg uno"><span><i class="c1"></i>Mínimos</span><span><i class="c3"></i>Cargos sistémico y de supervisión</span><span><i class="c5"></i>Colchones</span><span><i class="c0"></i>Holgura</span></div><div class="mb-cab dos"><h3 data-draw="ctit" data-g="usocap"></h3></div><p class="mb-sub dos" data-draw="csub" data-g="usocap"></p><div class="mb-leg dos" data-draw="cleg" data-g="usocap"></div><div class="mb-box dash-skeleton" data-draw="g" data-g="usocap"></div></div>
   </section>
 
   <section class="mb-grid" id="comparacion">
@@ -113,6 +97,7 @@
         <th data-field="prov" scope="col"><button type="button">Provisiones, %</button></th>
         <th data-field="apal" scope="col"><button type="button">Patrimonio / activos, %</button></th>
         <th data-field="iac_u" scope="col"><button type="button">Solvencia, %</button></th>
+        <th data-field="holg_u" scope="col"><button type="button">Holgura, pp</button></th>
       </tr></thead>
       <tbody data-draw="tabla"></tbody></table></div>
   </section>
@@ -130,11 +115,8 @@
     <li>Mora de abril y mayo de 2019: los archivos mensuales de la CMF no la traen por banco con filiales, así que se tomó de su Reporte Mensual de Información Financiera.</li>
     <li>Mora: créditos con 90 días o más de atraso sobre colocaciones a costo amortizado, del banco con sus filiales, igual que el índice que informa la CMF. El banco solo parte en 2009 y queda algo más bajo, porque cuenta la mora sin filiales sobre colocaciones con filiales. Provisiones: sobre colocaciones totales, sin provisiones adicionales. Gasto por riesgo: provisiones y castigos del período, menos lo recuperado.</li>
     <li>Solvencia: índice de adecuación de capital que publica la CMF. Hasta noviembre de 2020 sigue la norma anterior y desde diciembre de 2020, Basilea III, así que las dos partes no se miden igual; la línea punteada marca el cambio. La API de la CMF no entrega el índice de Scotiabank antes de esa fecha. En las tablas aparece el último dato publicado, que sale más tarde que el resto.</li>
-    <li>Crédito por sector y región: “Colocaciones por actividad económica y región” de la CMF (BEST+), cada tres meses desde agosto de 2012, más el último mes. Son otra medición: suman menos que las colocaciones de arriba. El peso de cada sector se calcula sobre el crédito comercial. Las participaciones no cambian entre Nominal y Real.</li>
-    <li>Ñuble aparece como región desde noviembre de 2018 en el crédito por sector; antes estaba en Biobío, así que Biobío salta en ese mes.</li>
-    <li>Hay saltos en el peso de un sector que parecen reclasificaciones del banco y no crédito nuevo. Por ejemplo, entre febrero y mayo de 2018 Santander baja de golpe en agricultura y en construcción de viviendas y sube en servicios sociales y personales, mientras su total casi no cambia.</li>
-    <li>Mora por comuna: archivo “Morosidad por comuna” de la CMF, mensual desde enero de 2008. Es la deuda con 90 días o más de atraso sobre toda la deuda registrada en la comuna. Da un nivel más bajo que la mora de arriba, así que no se deben mezclar. No separa empresas de personas. La lista deja fuera las comunas con poca deuda, donde un solo crédito cambia el resultado.</li>
-    <li>La deuda por comuna puede estar registrada donde está la oficina del banco y no donde vive o trabaja el deudor: Santiago y Las Condes concentran cerca de dos tercios del total.</li>
+    <li>Holgura de capital: capital básico que le queda a cada banco después de los mínimos legales, los cargos sistémico y de supervisión, y los colchones de conservación y contracíclico. Los mínimos incluyen lo que el banco cubre con capital básico por no tener suficientes bonos para llegar a 6% de nivel 1 y 8% de patrimonio efectivo. Desde 2023 sale de lo que publica la CMF; para 2021 y 2022 se calculó de la misma forma.</li>
+    <li>La holgura baja en parte porque las exigencias de Basilea III entraron por etapas hasta diciembre de 2025, no solo porque los bancos tengan menos capital. La del sistema es un promedio de los bancos, ponderado por sus activos por riesgo; la CMF no lo publica.</li>
     <li>El crecimiento de un banco incluye fusiones. BICE incorpora a Security desde noviembre de 2025, Itaú a CorpBanca desde abril de 2016 y Scotiabank a BBVA desde septiembre de 2018.</li>
     <li>La selección de gráficos sigue, en parte, el capítulo de oferentes de crédito de los Informes de Estabilidad Financiera del Banco Central de 2022 a 2026. Ellos usan variación real; para comparar, elige Real arriba.</li>
   </ul></details>
@@ -142,8 +124,7 @@
 </main>
 <footer class="pie"><div class="hoja"><p>Elaborado por <a href="https://sebabecerra.github.io/es/">Sebastián Becerra</a> con datos públicos de la <a href="https://www.cmfchile.cl/">Comisión para el Mercado Financiero (CMF)</a>. No es una publicación oficial de la CMF.</p></div></footer>
 <script src="web/d3.min.js"></script>
-<script src="web/base.js?v=14"></script>
-<script src="web/monitor.js?v=13"></script>
-<script src="web/detalle.js?v=1"></script>
+<script src="web/base.js?v=15"></script>
+<script src="web/monitor.js?v=15"></script>
 </body>
 </html>

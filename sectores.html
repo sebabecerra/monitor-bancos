@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crédito por sector y región | Monitor bancario | Sebastián Becerra</title>
+<meta name="description" content="A qué sectores y regiones les presta cada banco en Chile, con datos de la CMF desde 2012.">
+<meta name="author" content="Sebastián Becerra">
+<meta property="og:title" content="Crédito por sector y región"><meta property="og:type" content="website"><meta property="og:url" content="https://sebabecerra.github.io/monitor-bancos/sectores.html"><meta property="og:description" content="A qué sectores y regiones les presta cada banco en Chile, con datos de la CMF desde 2012."><meta property="og:image" content="https://sebabecerra.github.io/img/bancos.jpg">
+<link rel="canonical" href="https://sebabecerra.github.io/monitor-bancos/sectores.html">
+<meta name="theme-color" content="#050608">
+<link rel="icon" href="web/favicon.png" type="image/png">
+<link rel="stylesheet" href="web/estilo.css?v=18">
+</head>
+<body data-pagina="sectores">
+<main class="hoja">
+<noscript><p>Este monitor necesita JavaScript para mostrar los gráficos.</p></noscript>
+<div class="mb">
+  <nav class="mb-menu" aria-label="Páginas del monitor"><a href="index.html">Bancos</a><a href="sectores.html" aria-current="page">Sectores y regiones</a><a href="comunas.html">Mora por comuna</a></nav>
+  <header class="mb-top">
+    <div>
+      <div class="marca"><a href="https://sebabecerra.github.io/es/" class="logo"><img src="web/logo.png" width="88" height="48" alt="SB, Sebastián Becerra"></a><h1 id="titulo">Crédito por sector y región</h1><a id="volver" href="https://sebabecerra.github.io/es/#projects">← Volver</a></div>
+      <p class="mb-lead">A qué sectores de la economía les presta cada banco, y en qué regiones pesa más cada uno.</p>
+    </div>
+    <div class="mb-ctl" id="filtros">
+      <select class="dash-select uno" data-draw="banco" aria-label="Institución" data-source="panel"></select>
+      <div class="mb-chips dos" data-draw="chips" role="group" aria-label="Bancos en comparación"></div>
+      <select class="dash-select" data-draw="agregar" aria-label="Agregar un banco para comparar" data-source="panel"></select>
+      <div class="mb-seg" role="group" aria-label="Período de los gráficos">
+        <button type="button" data-anios="3" aria-pressed="false">3 años</button>
+        <button type="button" data-anios="5" aria-pressed="true">5 años</button>
+        <button type="button" data-anios="2008" aria-pressed="false">Desde 2012</button>
+      </div>
+    </div>
+  </header>
+  <section class="mb-sec" id="sectores">
+    <p class="mb-sub" data-draw="dnota" data-g="sectores"></p>
+    <div class="mb-ctl"><select class="dash-select" data-draw="selregion" aria-label="Región"></select><select class="dash-select" data-draw="selsector" aria-label="Sector económico"></select></div>
+    <div class="mb-grid">
+    <div class="mb-card" id="d-sector"><h3 data-draw="dtit" data-g="barsector"></h3><p class="mb-sub" data-draw="dsub" data-g="barsector"></p><div class="mb-leg" data-draw="dleg" data-g="barsector"></div><div class="mb-box tall dash-skeleton" data-draw="barsector"></div></div>
+    <div class="mb-card" id="d-region"><h3 data-draw="dtit" data-g="barregion"></h3><p class="mb-sub" data-draw="dsub" data-g="barregion"></p><div class="mb-leg" data-draw="dleg" data-g="barregion"></div><div class="mb-box tall dash-skeleton" data-draw="barregion"></div></div>
+    <div class="mb-card mb-full" id="d-peso"><h3 data-draw="dtit" data-g="evsector"></h3><p class="mb-sub" data-draw="dsub" data-g="evsector"></p><div class="mb-leg" data-draw="dleg" data-g="evsector"></div><div class="mb-box dash-skeleton" data-draw="evsector"></div></div>
+    </div>
+  </section>
+
+  <details id="metodo"><summary>Cómo se calcula y qué cuidar al leerlo</summary><ul>
+    <li>Crédito por sector y región: “Colocaciones por actividad económica y región” de la CMF (BEST+), cada tres meses desde agosto de 2012, más el último mes. Son otra medición: suman menos que las colocaciones de la página Bancos. El peso de cada sector se calcula sobre el crédito comercial.</li>
+    <li>Ñuble aparece como región desde noviembre de 2018 en el crédito por sector; antes estaba en Biobío, así que Biobío salta en ese mes.</li>
+    <li>Hay saltos en el peso de un sector que parecen reclasificaciones del banco y no crédito nuevo. Por ejemplo, entre febrero y mayo de 2018 Santander baja de golpe en agricultura y en construcción de viviendas y sube en servicios sociales y personales, mientras su total casi no cambia.</li>
+  </ul></details>
+</div>
+</main>
+<footer class="pie"><div class="hoja"><p>Elaborado por <a href="https://sebabecerra.github.io/es/">Sebastián Becerra</a> con datos públicos de la <a href="https://www.cmfchile.cl/">Comisión para el Mercado Financiero (CMF)</a>. No es una publicación oficial de la CMF.</p></div></footer>
+<script src="web/d3.min.js"></script>
+<script src="web/base.js?v=15"></script>
+<script src="web/monitor.js?v=15"></script>
+<script src="web/detalle.js?v=2"></script>
+</body>
+</html>

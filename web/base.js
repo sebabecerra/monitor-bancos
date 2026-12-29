@@ -10,24 +10,19 @@ window.dash = (() => {
   };
   const dibuja = (k) => document.querySelectorAll(`[data-draw="${k}"]`).forEach((el) => dibujos[k](el));
   const todo = () => { for (const k in memoria) delete memoria[k]; avisos.forEach((f) => f()); Object.keys(dibujos).forEach(dibuja); };
-  const guarda = (o) => { Object.assign(P, o); try { history.replaceState(null, '', `?banco=${P.banco}&desde=${P.anios}${P.real ? '&real=1' : ''}`); } catch { /* la página está incrustada en otra */ } };
+  const guarda = (o) => { Object.assign(P, o); try { history.replaceState(null, '', `?banco=${P.banco}&desde=${P.anios}${P.real ? '&real=1' : ''}`); } catch { /* la página está incrustada en otra */ } menu(); };
+  /* El menú lleva a las otras páginas con el mismo banco y período. */
+  const menu = () => document.querySelectorAll('.mb-menu a').forEach((a) => { a.href = a.getAttribute('href').split('?')[0] + `?banco=${P.banco}&desde=${P.anios}${P.real ? '&real=1' : ''}`; });
   let ancho = innerWidth, espera;
   addEventListener('resize', () => { if (innerWidth === ancho) return; ancho = innerWidth; clearTimeout(espera); espera = setTimeout(todo, 120); });
   return {
     colors: ['#4d8ae6', '#d76e38', '#4ba58a', '#c89132', '#d1588a', '#4ea93c'], data, params: () => P,
     calc: (id, o) => { calculos[id] = o; }, onData: (f) => avisos.push(f), draw: (k, f) => f ? dibujos[k] = f : dibuja(k),
-    /* Datos de una sección que se cargan recién cuando se acerca a la pantalla. */
-    cargar: async (id, url) => {
-      if (datos[id]) return; datos[id] = {status: 'loading'};
-      try { const r = await fetch(url, {cache: 'no-cache'}); if (!r.ok) throw new Error(r.status); datos[id] = {status: 'ok', data: await r.json()}; }
-      catch (e) { console.error(e); datos[id] = {status: 'error'}; }
-      todo();
-    },
     guarda, setParams: (o) => { guarda(o); todo(); },
-    iniciar: async (url) => {
-      todo();
-      try { const r = await fetch(url, {cache: 'no-cache'}); if (!r.ok) throw new Error(r.status); datos.panel = {status: 'ok', data: (await r.json()).rows}; const hay = new Set(datos.panel.data.map((f) => f.banco)), l = [...new Set(P.banco.split(','))].filter((x) => hay.has(x)); P.banco = (l.length > 1 ? l.filter((x) => x !== '999') : l).join(',') || '999'; }
-      catch (e) { console.error(e); datos.panel = {status: 'error'}; }
+    iniciar: async (url, id) => {   /* id: guarda además el archivo completo con ese nombre */
+      menu(); todo();
+      try { const r = await fetch(url, {cache: 'no-cache'}); if (!r.ok) throw new Error(r.status); const j = await r.json(); datos.panel = {status: 'ok', data: j.rows}; if (id) datos[id] = {status: 'ok', data: j}; const hay = new Set(datos.panel.data.map((f) => f.banco)), l = [...new Set(P.banco.split(','))].filter((x) => hay.has(x)); P.banco = (l.length > 1 ? l.filter((x) => x !== '999') : l).join(',') || '999'; menu(); }
+      catch (e) { console.error(e); datos.panel = {status: 'error'}; if (id) datos[id] = {status: 'error'}; }
       (document.fonts?.ready || Promise.resolve()).then(todo);
     }
   };
