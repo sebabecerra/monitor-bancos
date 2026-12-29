@@ -23,3 +23,5 @@
 @media(max-width:760px){#red-lienzo{min-height:430px}}
 .red-golpe{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--color-fg-muted)}
 @media(max-width:760px){.red-golpe{width:100%;flex-wrap:wrap;gap:4px}}
+.mb .red-explica{max-width:78ch;font-size:16px;line-height:1.6;color:var(--color-fg)}
+.mb-lead.lineas>span{display:block}
