@@ -4,18 +4,25 @@ window.dash = (() => {
   const P = {banco: /^\d{3}(,\d{3}){0,3}$/.test(q.get('banco') || '') ? q.get('banco') : '999', anios: [0, 3, 5, 2008].includes(anios) ? anios : 5, real: q.get('real') === '1'};
   const datos = {panel: {status: 'loading'}}, calculos = {}, memoria = {}, dibujos = {}, avisos = [];
   const data = (id) => {
-    const c = calculos[id]; if (!c) return datos[id];
+    const c = calculos[id]; if (!c) return datos[id] ?? {status: 'loading'};
     const mal = c.inputs.map(data).find((d) => d.status !== 'ok'); if (mal) return {status: mal.status};
     return memoria[id] ??= {status: 'ok', data: c.fn(...c.inputs.map((i) => data(i).data))};
   };
   const dibuja = (k) => document.querySelectorAll(`[data-draw="${k}"]`).forEach((el) => dibujos[k](el));
   const todo = () => { for (const k in memoria) delete memoria[k]; avisos.forEach((f) => f()); Object.keys(dibujos).forEach(dibuja); };
-  const guarda = (o) => { Object.assign(P, o); history.replaceState(null, '', `?banco=${P.banco}&desde=${P.anios}${P.real ? '&real=1' : ''}`); };
+  const guarda = (o) => { Object.assign(P, o); try { history.replaceState(null, '', `?banco=${P.banco}&desde=${P.anios}${P.real ? '&real=1' : ''}`); } catch { /* la página está incrustada en otra */ } };
   let ancho = innerWidth, espera;
   addEventListener('resize', () => { if (innerWidth === ancho) return; ancho = innerWidth; clearTimeout(espera); espera = setTimeout(todo, 120); });
   return {
     colors: ['#4d8ae6', '#d76e38', '#4ba58a', '#c89132', '#d1588a', '#4ea93c'], data, params: () => P,
     calc: (id, o) => { calculos[id] = o; }, onData: (f) => avisos.push(f), draw: (k, f) => f ? dibujos[k] = f : dibuja(k),
+    /* Datos de una sección que se cargan recién cuando se acerca a la pantalla. */
+    cargar: async (id, url) => {
+      if (datos[id]) return; datos[id] = {status: 'loading'};
+      try { const r = await fetch(url, {cache: 'no-cache'}); if (!r.ok) throw new Error(r.status); datos[id] = {status: 'ok', data: await r.json()}; }
+      catch (e) { console.error(e); datos[id] = {status: 'error'}; }
+      todo();
+    },
     guarda, setParams: (o) => { guarda(o); todo(); },
     iniciar: async (url) => {
       todo();

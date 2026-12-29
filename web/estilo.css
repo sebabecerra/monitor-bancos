@@ -75,3 +75,5 @@ button.mb-chip{cursor:pointer}button.mb-chip:hover{border-color:var(--color-fg-m
 .mb-cmp tbody tr{cursor:default}.mb-cmp tr.t td{font-weight:var(--cds-font-weight-medium)}
 @media(max-width:760px){.mb .mb-cmp td,.mb .mb-cmp th{padding:7px 4px;font-size:11.5px}.mb .mb-cmp td:first-child,.mb .mb-cmp th:first-child{padding-left:0}}
 .mb-cmp th{color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium);vertical-align:bottom}
+.mb-sec{display:grid;gap:16px;margin-top:12px}.mb-sec h2{font-family:var(--font-anthropic-serif);font-weight:400;font-size:26px;line-height:1.2;margin-bottom:4px}
+.mb-barra{cursor:pointer}.mb-barra:hover text{fill:var(--color-fg)}.mb-barra:focus-visible{outline:2px solid var(--acento)}

@@ -48,6 +48,8 @@ Que la solvencia quede un mes atrás es normal: la CMF la publica más tarde.
 
 Espera unos dos minutos, abre el [monitor](https://sebabecerra.github.io/monitor-bancos/) y recarga con **Cmd + Shift + R**. El texto de arriba debe mostrar el mes nuevo.
 
+**Crédito por sector y mora por comuna no se actualizan con la celda ⭐.** Hay que bajar los archivos nuevos de la CMF a `bancos/data/processed/clima`, correr `python codigo/detalle.py` y subir `datos/sectores.json` y `datos/comunas.json`.
+
 ## Si algo falla
 
 | Qué ves | Qué hacer |
@@ -74,6 +76,9 @@ La clave de la [API de la CMF](https://api.cmfchile.cl/) es gratuita y va solo e
 | `datos/panel_bancos.json` | Los datos: una fila por banco y mes |
 | `notebooks/CMF_bancos.ipynb` | Descarga los datos de la CMF |
 | `codigo/monitor.py` | Calcula los indicadores y arma `panel_bancos.json` |
+| `web/detalle.js` | Crédito por sector y región, y mora por comuna |
+| `datos/sectores.json`, `datos/comunas.json` | Los datos de esas dos secciones |
+| `codigo/detalle.py` | Arma esos dos archivos con los de `bancos/data/processed/clima` |
 | `codigo/mora_abr_may_2019.csv` | Mora de abril y mayo de 2019, tomada del reporte mensual de la CMF |
 
 El notebook usa la copia de `monitor.py` que está en `Dropbox/bancos/data/processed/monitor/`. Si cambias una, cambia también la otra.

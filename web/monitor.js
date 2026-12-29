@@ -311,5 +311,6 @@ document.querySelectorAll('#tabla-bancos th').forEach((th) => th.querySelectorAl
   document.querySelectorAll('#tabla-bancos th').forEach((o) => { if (o === th) o.setAttribute('aria-sort', orden.s < 0 ? 'descending' : 'ascending'); else o.removeAttribute('aria-sort'); });
   dash.draw('tabla');
 })));
+/* Lo que usa detalle.js para dibujar con el mismo estilo. */
+dash.util = {N, plata, mesTxt, fecha, C, RAYA, ranura, lista, elegido, compara, nombreDe, tono, raya, serie, vacio, listo, tip, ubica, lineasTip, ejes, ultimos, esReal: () => real};
 })();
-dash.iniciar('datos/panel_bancos.json');
