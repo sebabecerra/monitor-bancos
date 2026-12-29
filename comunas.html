@@ -10,7 +10,7 @@
 <link rel="canonical" href="https://sebabecerra.github.io/monitor-bancos/comunas.html">
 <meta name="theme-color" content="#050608">
 <link rel="icon" href="web/favicon.png" type="image/png">
-<link rel="stylesheet" href="web/estilo.css?v=19">
+<link rel="stylesheet" href="web/estilo.css?v=20">
 </head>
 <body data-pagina="comunas">
 <main class="hoja">
@@ -41,10 +41,22 @@
     <div class="mb-card" id="d-evcom"><h3 data-draw="dtit" data-g="evcom"></h3><p class="mb-sub" data-draw="dsub" data-g="evcom"></p><div class="mb-leg" data-draw="dleg" data-g="evcom"></div><div class="mb-box tall dash-skeleton" data-draw="evcom"></div></div>
     </div>
   </section>
+  <section class="mb-sec" id="contexto">
+    <h2>Comparar comunas parecidas</h2>
+    <p class="mb-sub" data-draw="dnota" data-g="contexto"></p>
+    <div class="mb-ctl"><div class="mb-seg varios" role="group" aria-label="Indicador de la comuna" data-draw="selctx"></div></div>
+    <div class="mb-grid">
+    <div class="mb-card" id="d-gructx"><h3 data-draw="dtit" data-g="gructx"></h3><p class="mb-sub" data-draw="dsub" data-g="gructx"></p><div class="mb-leg" data-draw="dleg" data-g="gructx"></div><div class="mb-box dash-skeleton" data-draw="gructx"></div></div>
+    <div class="mb-card" id="d-nubectx"><h3 data-draw="dtit" data-g="nubectx"></h3><p class="mb-sub" data-draw="dsub" data-g="nubectx"></p><div class="mb-box dash-skeleton" data-draw="nubectx"></div></div>
+    </div>
+  </section>
 
   <details id="metodo"><summary>Cómo se calcula y qué cuidar al leerlo</summary><ul>
     <li>Mora por comuna: archivo “Morosidad por comuna” de la CMF, mensual desde enero de 2008. Es la deuda con 90 días o más de atraso sobre toda la deuda registrada en la comuna. Da un nivel más bajo que la mora de la página Bancos, así que no se deben mezclar. No separa empresas de personas. La lista deja fuera las comunas con poca deuda, donde un solo crédito cambia el resultado.</li>
     <li>La deuda por comuna puede estar registrada donde está la oficina del banco y no donde vive o trabaja el deudor: Santiago y Las Condes concentran cerca de dos tercios del total.</li>
+    <li>Cada banco registra su mora a su manera. En agosto de 2026, Banco de Chile tiene 97% de su mora en Santiago y Las Condes, pero solo 53% de su deuda. Por eso en el resto de las comunas aparece casi sin mora, y no conviene compararlo ahí con otros bancos.</li>
+    <li>Comunas parecidas: se ordenan las comunas según un indicador del INE y se parten en cinco grupos con igual número de comunas. La mora de cada grupo es la de su comuna del medio, para que Santiago y Las Condes no manden. Entran las comunas con $5 mil millones o más de deuda. Con un banco, hace falta que tenga esa deuda en al menos cinco comunas del grupo. Que dos cosas vayan juntas no prueba que una cause la otra.</li>
+    <li>Indicadores del INE: vienen de <a href="https://www.siet-chile.cl/">SIET-Chile</a>, versión del 29 de diciembre de 2026, con datos de 2024. Se usan bajo licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a>. Los grupos y cruces con datos de bancos son cálculos propios, no del INE, y se comparten con la misma licencia.</li>
   </ul></details>
 </div>
 </main>
@@ -52,6 +64,6 @@
 <script src="web/d3.min.js"></script>
 <script src="web/base.js?v=16"></script>
 <script src="web/monitor.js?v=16"></script>
-<script src="web/detalle.js?v=3"></script>
+<script src="web/detalle.js?v=4"></script>
 </body>
 </html>

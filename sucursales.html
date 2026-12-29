@@ -10,7 +10,7 @@
 <link rel="canonical" href="https://sebabecerra.github.io/monitor-bancos/sucursales.html">
 <meta name="theme-color" content="#050608">
 <link rel="icon" href="web/favicon.png" type="image/png">
-<link rel="stylesheet" href="web/estilo.css?v=19">
+<link rel="stylesheet" href="web/estilo.css?v=20">
 </head>
 <body data-pagina="sucursales">
 <main class="hoja">
@@ -43,6 +43,15 @@
     <div class="mb-card" id="d-cambiosuc"><h3 data-draw="dtit" data-g="cambiosuc"></h3><p class="mb-sub" data-draw="dsub" data-g="cambiosuc"></p><div class="mb-leg" data-draw="dleg" data-g="cambiosuc"></div><div class="mb-box tall dash-skeleton" data-draw="cambiosuc"></div></div>
     </div>
   </section>
+  <section class="mb-sec" id="contexto">
+    <h2>Dónde faltan sucursales</h2>
+    <p class="mb-sub" data-draw="dnota" data-g="contexto"></p>
+    <div class="mb-ctl"><div class="mb-seg varios" role="group" aria-label="Indicador de la comuna" data-draw="selctx"></div></div>
+    <div class="mb-grid">
+    <div class="mb-card" id="d-grusuc"><h3 data-draw="dtit" data-g="grusuc"></h3><p class="mb-sub" data-draw="dsub" data-g="grusuc"></p><div class="mb-leg" data-draw="dleg" data-g="grusuc"></div><div class="mb-box dash-skeleton" data-draw="grusuc"></div></div>
+    <div class="mb-card" id="d-sinsuc"><h3 data-draw="dtit" data-g="sinsuc"></h3><p class="mb-sub" data-draw="dsub" data-g="sinsuc"></p><div class="mb-box dash-skeleton" data-draw="sinsuc"></div></div>
+    </div>
+  </section>
   <section class="mb-card" id="tabla-suc">
     <h2 data-draw="dtit" data-g="tablasuc"></h2>
     <p class="mb-sub" data-draw="dsub" data-g="tablasuc"></p>
@@ -55,7 +64,8 @@
     <li>Cuenta oficinas del banco. No incluye cajeros automáticos ni puntos de atención en comercios, como Caja Vecina.</li>
     <li>Las personas son las que cada banco informa en esa comuna. La casa matriz también cuenta, y por eso Santiago y Las Condes tienen muchas personas por sucursal.</li>
     <li>Las fusiones mueven las cifras: Itaú suma a CorpBanca desde 2016, Scotiabank a BBVA desde 2018 y BICE a Security desde 2025. El total del sistema no cambia por eso.</li>
-    <li>Una comuna sin sucursales no aparece en la lista.</li>
+    <li>Dónde faltan sucursales: compara las 345 comunas del INE, partidas en cinco grupos iguales según el indicador elegido. Las listas de arriba solo muestran comunas con sucursales. Internet fijo son conexiones por cada 100 viviendas.</li>
+    <li>Indicadores del INE: vienen de <a href="https://www.siet-chile.cl/">SIET-Chile</a>, versión del 29 de diciembre de 2026, con datos de 2024. Se usan bajo licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a>. Los grupos y cruces con datos de bancos son cálculos propios, no del INE, y se comparten con la misma licencia.</li>
   </ul></details>
 </div>
 </main>
@@ -63,6 +73,6 @@
 <script src="web/d3.min.js"></script>
 <script src="web/base.js?v=16"></script>
 <script src="web/monitor.js?v=16"></script>
-<script src="web/detalle.js?v=3"></script>
+<script src="web/detalle.js?v=4"></script>
 </body>
 </html>

@@ -28,6 +28,7 @@ main.hoja{padding-top:32px}
 .mb-ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .mb-seg{display:inline-flex;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);overflow:hidden}
 .mb-seg button{font:inherit;font-size:16px;padding:11px 18px;border:0;background:transparent;color:var(--color-fg-muted);cursor:pointer}
+.mb-seg.varios{flex-wrap:wrap}.mb-seg.varios button{flex:0 1 auto}
 .mb-seg button[aria-pressed=true]{background:var(--color-fg);color:var(--color-bg)}
 .mb button:focus-visible,.mb tr:focus-visible{outline:2px solid var(--color-fg);outline-offset:-2px}
 .mb-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}

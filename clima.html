@@ -10,7 +10,7 @@
 <link rel="canonical" href="https://sebabecerra.github.io/monitor-bancos/clima.html">
 <meta name="theme-color" content="#050608">
 <link rel="icon" href="web/favicon.png" type="image/png">
-<link rel="stylesheet" href="web/estilo.css?v=19">
+<link rel="stylesheet" href="web/estilo.css?v=20">
 </head>
 <body data-pagina="clima">
 <main class="hoja">
@@ -19,8 +19,8 @@
   <nav class="mb-menu" aria-label="Páginas del monitor"><a href="index.html">Bancos</a><a href="sectores.html">Sectores y regiones</a><a href="comunas.html">Mora por comuna</a><a href="clima.html" aria-current="page">Riesgo climático</a><a href="sucursales.html">Sucursales</a></nav>
   <header class="mb-top">
     <div>
-      <div class="marca"><a href="https://sebabecerra.github.io/es/" class="logo"><img src="web/logo.png" width="88" height="48" alt="SB, Sebastián Becerra"></a><h1 id="titulo">Riesgo climático</h1><a id="volver" href="https://sebabecerra.github.io/es/#projects">← Volver</a></div>
-      <p class="mb-lead">Cuánto prestan los bancos en comunas con grandes incendios o donde más subirá la sequía, y a sectores que dependen del clima.</p>
+      <div class="marca"><a href="https://sebabecerra.github.io/es/" class="logo"><img src="web/logo.png" width="88" height="48" alt="SB, Sebastián Becerra"></a><h1 id="titulo">Riesgo climático y natural</h1><a id="volver" href="https://sebabecerra.github.io/es/#projects">← Volver</a></div>
+      <p class="mb-lead">Cuánto prestan los bancos en comunas expuestas a incendios, sequía, volcanes o tsunamis, y a sectores que dependen del clima.</p>
     </div>
     <div class="mb-ctl" id="filtros">
       <select class="dash-select uno" data-draw="banco" aria-label="Institución" data-source="panel"></select>
@@ -36,7 +36,7 @@
   <section class="mb-sec" id="comunas-expuestas">
     <h2>Comunas expuestas</h2>
     <p class="mb-sub" data-draw="dnota" data-g="clima"></p>
-    <div class="mb-ctl"><div class="mb-seg" role="group" aria-label="Amenaza" data-draw="selamenaza"></div></div>
+    <div class="mb-ctl"><div class="mb-seg varios" role="group" aria-label="Amenaza" data-draw="selamenaza"></div></div>
     <div class="mb-grid">
     <div class="mb-card" id="d-rankclima"><h3 data-draw="dtit" data-g="rankclima"></h3><p class="mb-sub" data-draw="dsub" data-g="rankclima"></p><div class="mb-box tall dash-skeleton" data-draw="rankclima"></div></div>
     <div class="mb-card" id="d-evclima"><h3 data-draw="dtit" data-g="evclima"></h3><p class="mb-sub" data-draw="dsub" data-g="evclima"></p><div class="mb-leg" data-draw="dleg" data-g="evclima"></div><div class="mb-box tall dash-skeleton" data-draw="evclima"></div></div>
@@ -61,6 +61,9 @@
     <li>Es una medida de exposición, no de pérdidas. Dice dónde está la deuda, no cuánto se perdería con un incendio o una sequía. No sirve para ordenar a los bancos por riesgo.</li>
     <li>Incendios: cuenta una comuna si en alguna de las diez temporadas entre 2014-2015 y 2023-2024 se quemó 5% o más de su superficie. Son 65 comunas. Las hectáreas son de CONAF, que anota cada incendio completo en la comuna donde partió, aunque se haya quemado la de al lado. Por eso Concepción, la comuna con más peso en esta lista, aparece con una superficie quemada tan alta. La superficie de las comunas es una estimación propia a partir de sus límites, así que las que están cerca de 5% podrían cambiar de lado.</li>
     <li>Sequía: cuenta una comuna si está en el quinto de comunas del país donde más suben los períodos de sequía entre 1980-2010 y 2035-2065, con altas emisiones (SSP5-8.5). Son 69 comunas, sobre todo de Maule, Ñuble y Biobío. Viene de ARClim, del Ministerio del Medio Ambiente. Mide cuánto empeora: el norte ya es seco y por eso casi no aparece.</li>
+    <li>Volcanes y tsunami: el INE cuenta las viviendas que están dentro de zonas de peligro, según el Censo 2024. Las listas reúnen a las que tienen 10% o más de sus viviendas en la zona: 33 y 34 comunas. En tsunami cuentan solo las viviendas urbanas. Donde el INE no tiene datos, la comuna no entra en la lista. Volcanes y tsunamis no son riesgos del clima, pero se miden igual.</li>
+    <li>Al pasar sobre una comuna en “Las comunas más quemadas” se ve también qué parte de sus viviendas está en zona de amenaza alta o muy alta de incendio, según el INE. No se usa para medir la deuda: el resultado dependería casi solo de Las Condes, donde está registrada un cuarto de la deuda del país.</li>
+    <li>Indicadores del INE: vienen de <a href="https://www.siet-chile.cl/">SIET-Chile</a>, versión del 29 de diciembre de 2026, con datos de 2024. Se usan bajo licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a>. Los grupos y cruces con datos de bancos son cálculos propios, no del INE, y se comparten con la misma licencia.</li>
     <li>La lista de comunas expuestas es fija. La línea en el tiempo muestra cómo cambió la deuda en esas mismas comunas, no cómo cambió el clima.</li>
     <li>La deuda por comuna es de la CMF y puede estar registrada en la oficina del banco y no donde vive o trabaja el deudor: Santiago y Las Condes concentran cerca de dos tercios. Por eso la exposición real puede ser mayor.</li>
     <li>Agro, forestal y pesca: agricultura, ganadería, fruticultura, silvicultura y pesca. Dependen directamente del agua y del clima, y el fuego golpea a los bosques.</li>
@@ -73,6 +76,6 @@
 <script src="web/d3.min.js"></script>
 <script src="web/base.js?v=16"></script>
 <script src="web/monitor.js?v=16"></script>
-<script src="web/detalle.js?v=3"></script>
+<script src="web/detalle.js?v=4"></script>
 </body>
 </html>

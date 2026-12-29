@@ -54,7 +54,7 @@ Espera unos dos minutos, abre el [monitor](https://sebabecerra.github.io/monitor
 
 | Datos | Cómo se actualizan |
 |---|---|
-| Balances, resultados, mora, solvencia, UF, mora por comuna | Solos, con la celda ⭐ |
+| Balances, resultados, mora, solvencia, UF, mora por comuna, indicadores del INE | Solos, con la celda ⭐ |
 | Sucursales por comuna | La CMF las publica solo en [BEST+](https://best.cmfchile.cl/datos/reportes?filtrar=sucursales), sin enlace directo. Descarga el mes, guárdalo en `bancos/data/raw/sucursales` y corre la celda ⭐ |
 | Crédito por sector y región | También está solo en BEST+. Va en `bancos/data/processed/clima/credito_sector_region_banco.csv.gz` |
 | Incendios (CONAF) y sequía (ARClim) | Una vez al año o menos, a mano, en `bancos/data/processed/clima` |
@@ -109,6 +109,7 @@ El notebook usa las copias de `monitor.py` y `detalle.py` que están en `Dropbox
 - La holgura de capital parte en diciembre de 2021. La del sistema es un promedio propio, no un dato de la CMF.
 - La mora de 90 días o más del banco con filiales parte en enero de 2016.
 - Riesgo climático mide exposición, no pérdidas. CONAF anota cada incendio en la comuna donde partió.
+- Los indicadores del INE (SIET-Chile) son una foto de 2024. Se usan bajo licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es): citar al INE, avisar los cambios y compartir lo derivado con la misma licencia.
 
 El detalle de cada cálculo está al final de la página, en "Cómo se calcula".
 

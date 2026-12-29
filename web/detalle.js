@@ -68,7 +68,7 @@ function lista1(el, F, {d, u = '%', etiqueta, alTocar, elegida, alto = 380}) {
 const enLista = (b) => b === '999' ? 'var(--color-fg)' : compara() ? (lista().includes(b) ? tono(b) : GRIS) : elegido() === '999' || elegido() === b ? C[0] : GRIS;
 const redibuja = (...k) => k.forEach((x) => dash.draw(x));
 const deSector = () => redibuja('selregion', 'selsector', 'dtit', 'dsub', 'dleg', 'barsector', 'barregion', 'evsector');
-const deComuna = () => redibuja('selregc', 'selcomuna', 'ordcom', 'dtit', 'dsub', 'dleg', 'rankcom', 'evcom');
+const deComuna = () => redibuja('selregc', 'selcomuna', 'ordcom', 'dtit', 'dsub', 'dleg', 'rankcom', 'evcom', 'nubectx');
 function opciones(sel, l, v, alCambiar) { sel.replaceChildren(...l.map(([k, n]) => new Option(n, k))); sel.value = v; sel.onchange = () => alCambiar(sel.value); }
 
 /* ---------- Sector y región ---------- */
@@ -122,13 +122,51 @@ dash.draw('evcom', (el) => {
   lineas(el, S, P, '%', 2, 'Mora de 90 días o más, ' + lugar(D));
 });
 
+/* ---------- Contexto de las comunas (INE, SIET-Chile) ---------- */
+const CTX = {i: 0}, INE = [   /* botón y nombre en los títulos */
+  ['Pobreza', 'pobreza por ingresos'], ['Fondo Común Municipal', 'dependencia del Fondo Común Municipal'],
+  ['Internet fijo', 'internet fijo en el hogar'], ['Hacinamiento', 'hacinamiento']];
+const deContexto = () => redibuja('selctx', 'dtit', 'dsub', 'dleg', 'gructx', 'nubectx', 'grusuc', 'sinsuc');
+dash.draw('selctx', (el) => el.replaceChildren(...INE.map(([n], i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.setAttribute('aria-pressed', String(i === CTX.i)); b.onclick = () => { CTX.i = i; deContexto(); el.children[i].focus(); }; return b; })));
+/* Parte una lista de comunas en cinco grupos iguales según el indicador elegido. val(c) da el valor. */
+const quintos = (L, val) => { const o = L.filter((c) => val(c) != null).sort((a, b) => val(a) - val(b)); return d3.range(5).map((q) => o.slice(Math.round(q * o.length / 5), Math.round((q + 1) * o.length / 5))); };
+const nombreQ = (q, g, val) => (q === 0 ? 'Menos' : q === 4 ? 'Más' : 'Grupo ' + (q + 1)) + ` (${N(val(g[0]), 0)} a ${N(val(g.at(-1)), 0)}%)`;
+const conDeuda = (D, b) => { const G = corte(D, b); return D.comunas.map((c, i) => i).filter((i) => G.d[i] >= MINIMO); };
+dash.draw('gructx', (el) => {
+  if (!listo(el, 'comunas') || !listo(el, 'panel')) return;
+  const D = datos('comunas'), B = bancos(), val = (i) => D.contexto[i][CTX.i], Q = quintos(conDeuda(D, '999'), val);
+  const F = Q.map((g, q) => ({k: String(q), n: nombreQ(q, g, val), v: Object.fromEntries(B.map((b) => { const G = corte(D, b), x = g.filter((i) => G.d[i] >= MINIMO).map((i) => pct(G.m[i], G.d[i])); return [b, x.length >= 5 ? d3.median(x) : null]; })), extra: [{n: 'Comunas', v: N(g.length, 0)}]}));
+  barras(el, F, {d: 2, etiqueta: 'Mora de la comuna del medio en cada grupo', alto: 230, alTocar: null});
+});
+dash.draw('nubectx', (el) => {
+  if (!listo(el, 'comunas') || !listo(el, 'panel')) return;
+  const D = datos('comunas'), b = compara() ? '999' : elegido(), G = corte(D, b), f = D.periodos.at(-1), L = conDeuda(D, b).filter((i) => D.contexto[i][CTX.i] != null).map((i) => ({i, x: D.contexto[i][CTX.i], y: pct(G.m[i], G.d[i]), d: G.d[i]})).sort((p, q) => q.d - p.d);
+  if (L.length < 3) return vacio(el, 'Este banco tiene deuda en muy pocas comunas.');
+  const W = el.clientWidth, H = 300, m = {l: 44, r: 12, t: 12, b: 40}; el.replaceChildren();
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', `Mora y ${INE[CTX.i][1]} en ${L.length} comunas`), t = tip(el);
+  const x = d3.scaleLinear(d3.extent(L, (c) => c.x), [m.l + 8, W - m.r]).nice(), y = d3.scaleLinear([0, d3.max(L, (c) => c.y) || 1], [H - m.b, m.t]).nice(5), r = d3.scaleSqrt([0, d3.max(L, (c) => c.d)], [2.5, 20]);
+  y.ticks(5).forEach((z) => { svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(z)).attr('y2', y(z)).style('stroke', 'var(--cds-chart-grid)'); svg.append('text').attr('x', m.l - 8).attr('y', y(z)).attr('dy', '.32em').attr('text-anchor', 'end').text(N(z, y.ticks(5)[1] < 1 ? 1 : 0)); });
+  x.ticks(6).forEach((z) => svg.append('text').attr('x', x(z)).attr('y', H - m.b + 16).attr('text-anchor', 'middle').text(N(z, 0)));
+  svg.append('text').attr('x', (m.l + W) / 2).attr('y', H - 4).attr('text-anchor', 'middle').text(INE[CTX.i][0] + ', %');
+  svg.selectAll('circle').data(L).join('circle').attr('cx', (c) => x(c.x)).attr('cy', (c) => y(c.y)).attr('r', (c) => r(c.d)).style('fill', (c) => String(c.i) === COM.c ? C[1] : C[0]).style('fill-opacity', (c) => String(c.i) === COM.c ? 1 : .5).style('stroke', 'var(--color-panel)').style('cursor', 'pointer')
+    .on('pointermove pointerdown', (ev, c) => { const [px, py] = d3.pointer(ev, el); lineasTip(t, D.comunas[c.i][0], [{n: INE[CTX.i][0], v: N(c.x, 1) + '%'}, {n: 'Mora', v: N(c.y, 2) + '%'}, {n: 'Deuda', v: monto(c.d, f)}]); ubica(t, el, px, Math.min(py + 10, H - 70)); }).on('pointerleave', () => t.style('display', 'none'))
+    .on('click', (_, c) => { COM.c = COM.c === String(c.i) ? '' : String(c.i); deComuna(); });
+});
+
 /* ---------- Riesgo climático ---------- */
-const CLI = {a: 'fuego', g: 'agro'}, AM = {fuego: 1, seco: 2}, GR = {agro: 1, tran: 2};
+const CLI = {a: 'fuego', g: 'agro'}, AM = {fuego: 1, seco: 2, volcan: 3, tsunami: 4}, GR = {agro: 1, tran: 2};
 const NGR = {agro: 'agro, forestal y pesca', tran: 'sectores de transición'};
-const expuesta = (c) => c[1 + AM[CLI.a]];
+/* Cada amenaza: botón, título de la lista de bancos, título y explicación de la lista de comunas, unidad y decimales. */
+const AMENAZA = {
+  fuego: ['Incendios', 'Deuda en comunas con un gran incendio', 'Las comunas más quemadas', 'Superficie quemada en su peor temporada, %. De 2014-2015 a 2023-2024. El incendio se anota entero en la comuna donde partió', '%', 0],
+  seco: ['Sequía', 'Deuda en comunas donde más sube la sequía', 'Las comunas donde más sube la sequía', 'Aumento de los períodos de sequía hacia 2035-2065, puntos del índice de ARClim', '', 1],
+  volcan: ['Volcanes', 'Deuda en comunas con viviendas en zona volcánica', 'Las comunas con más viviendas en zona volcánica', 'Viviendas en zona de amenaza por erupciones, %', '%', 0],
+  tsunami: ['Tsunami', 'Deuda en comunas con viviendas en zona de tsunami', 'Las comunas con más viviendas en zona de tsunami', 'Viviendas urbanas en zona de inundación por tsunami, %', '%', 0]
+};
+const expuesta = (c) => c[2][AM[CLI.a] - 1];
 const deClima = () => redibuja('selamenaza', 'selgrupo', 'dtit', 'dsub', 'dleg', 'rankclima', 'evclima', 'comclima', 'sevclima', 'ranksec', 'evsec', 'regsec', 'detsec');
 const boton = (op, ver, pon) => (el) => el.replaceChildren(...op.map(([k, n]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.setAttribute('aria-pressed', String(k === ver())); b.onclick = () => { pon(k); deClima(); [...el.children].find((x) => x.getAttribute('aria-pressed') === 'true')?.focus(); }; return b; }));
-dash.draw('selamenaza', boton([['fuego', 'Incendios'], ['seco', 'Sequía']], () => CLI.a, (k) => { CLI.a = k; }));
+dash.draw('selamenaza', boton(Object.entries(AMENAZA).map(([k, x]) => [k, x[0]]), () => CLI.a, (k) => { CLI.a = k; }));
 dash.draw('selgrupo', boton([['agro', 'Agro, forestal y pesca'], ['tran', 'Transición']], () => CLI.g, (k) => { CLI.g = k; }));
 /* Bancos con al menos 1% del total, ordenados por su parte expuesta. M = {banco: [total, parte 1, parte 2]} */
 function rankBancos(el, M, j, que) {
@@ -152,8 +190,8 @@ dash.draw('comclima', (el) => {
 });
 dash.draw('sevclima', (el) => {
   const D = climaOk(el); if (!D) return;
-  const fuego = CLI.a === 'fuego', F = D.comunas.filter(expuesta).map((c) => ({k: c[0], n: c[0], v: fuego ? c[4] : c[6], c: GRIS, extra: [...(fuego ? [{n: 'Temporada', v: c[5]}] : []), {n: 'Región', v: D.regiones[c[1]]}]})).sort((a, b) => b.v - a.v).slice(0, 15);
-  lista1(el, F, {d: fuego ? 0 : 1, u: fuego ? '%' : '', etiqueta: fuego ? 'Superficie quemada' : 'Aumento'});
+  const [,, que,, u, d] = AMENAZA[CLI.a], F = D.comunas.filter(expuesta).map((c) => ({k: c[0], n: c[0], v: c[3][AM[CLI.a] - 1], c: GRIS, que: {fuego: 'Superficie quemada', seco: 'Aumento'}[CLI.a] || 'Viviendas', extra: [...(CLI.a === 'fuego' ? [{n: 'Temporada', v: c[4]}, {n: 'Viviendas en zona de incendio', v: c[5] == null ? 'sin datos' : N(c[5], 0) + '%'}] : []), {n: 'Región', v: D.regiones[c[1]]}]})).sort((a, b) => b.v - a.v).slice(0, 15);
+  lista1(el, F, {d, u, etiqueta: que});
 });
 dash.draw('ranksec', (el) => { const D = climaOk(el); if (D) rankBancos(el, D.credito, GR[CLI.g], 'Del crédito comercial'); });
 dash.draw('evsec', (el) => { const D = climaOk(el); if (D) evClima(el, D.credito, D.trimestres, GR[CLI.g], 'Crédito a ' + NGR[CLI.g]); });
@@ -197,6 +235,19 @@ dash.draw('cambiosuc', (el) => {
   if (!F.length) return vacio(el, 'No hay comunas con menos sucursales en este período.');
   barras(el, F, {d: 0, u: '', B, elegida: SUC.c, etiqueta: 'Sucursales menos por comuna', alTocar: (k) => { SUC.c = SUC.c === k ? '' : k; deSuc(); }});
 });
+/* Contexto: D.contexto = [comuna, región, lugar en D.comunas o -1, pobreza, Fondo Común, internet fijo, hacinamiento, 4G] */
+const hayHoy = (D, b) => { const h = new Set(); for (const s of D.series) if ((b === '999' || s[0] === b) && s[2].at(-1) > 0) h.add(s[1]); return h; };
+dash.draw('grusuc', (el) => {
+  const D = sucOk(el); if (!D) return; const B = bancosS(), val = (c) => c[3 + CTX.i], H = Object.fromEntries(B.map((b) => [b, hayHoy(D, b)]));
+  const F = quintos(D.contexto, val).map((g, q) => ({k: String(q), n: nombreQ(q, g, val), v: Object.fromEntries(B.map((b) => [b, pct(g.filter((c) => H[b].has(c[2])).length, g.length)])), extra: [{n: 'Comunas', v: N(g.length, 0)}]}));
+  barras(el, F, {d: 0, B, etiqueta: 'Comunas con sucursal en cada grupo', alto: 230, alTocar: null});
+});
+const sinBanco = (D) => { const h = hayHoy(D, '999'); return D.contexto.filter((c) => !h.has(c[2])); };
+dash.draw('sinsuc', (el) => {
+  const D = sucOk(el); if (!D) return; const inv = CTX.i === 2;
+  const F = sinBanco(D).filter((c) => c[3 + CTX.i] != null).sort((a, b) => inv ? a[5] - b[5] : b[3 + CTX.i] - a[3 + CTX.i]).slice(0, 12).map((c) => ({k: c[0], n: c[0], v: c[3 + CTX.i], c: GRIS, que: INE[CTX.i][0], extra: [{n: 'Viviendas con señal 4G', v: c[7] == null ? 'sin datos' : N(c[7], 0) + '%'}, {n: 'Tuvo sucursal desde 2013', v: c[2] >= 0 ? 'sí' : 'no'}, {n: 'Región', v: D.regiones[c[1]]}]}));
+  lista1(el, F, {d: 0, etiqueta: INE[CTX.i][0], alto: 300});
+});
 dash.draw('colsuc', (el) => { const D = datos('sucursales'); el.textContent = D ? 'Sucursales en ' + D.periodos[inicioS(D)].slice(0, 4) : ''; });
 dash.draw('tablasuc', (el) => {
   const D = datos('sucursales'); if (!D || dash.data('panel').status !== 'ok') return; const i0 = inicioS(D), ok = enSuc(D), T = [...Object.keys(D.nombres), '999'].map((b) => { const s = red(D, b, 2, ok), p = red(D, b, 3, ok); return {b, n: b === '999' ? 'Sistema bancario' : D.nombres[b], a: s[i0], z: s.at(-1), p: p.at(-1)}; }).filter((r) => r.a || r.z).sort((x, y) => x.b === '999' ? 1 : y.b === '999' ? -1 : y.z - x.z);
@@ -211,10 +262,14 @@ const TX = {
   evsector: ['sectores', () => SEC.s === '' ? 'Peso del crédito comercial en el tiempo' : `${SEC.s}: su peso en el tiempo`, () => `% del ${SEC.s === '' || HOGAR.includes(SEC.s) ? 'crédito total' : 'crédito comercial'} en ${donde()}. Desde agosto de 2012`],
   rankcom: ['comunas', () => ({alta: 'Comunas con más mora', baja: 'Comunas con menos mora', deuda: 'Mora en las comunas con más deuda'})[COM.o], () => `Deuda con 90 días o más de atraso, % de la deuda de la comuna. Solo comunas con $5 mil millones o más de deuda${compara() ? ' en el sistema' : ''}. Toca una para seguirla`],
   evcom: ['comunas', (D) => 'Mora en el tiempo: ' + lugar(D), () => 'Deuda con 90 días o más de atraso, % de la deuda. Desde 2008'],
-  rankclima: ['clima', () => CLI.a === 'fuego' ? 'Deuda en comunas con un gran incendio' : 'Deuda en comunas donde más sube la sequía', () => '% de la deuda de cada banco. Bancos con al menos 1% del total. Toca uno para seguirlo'],
+  gructx: ['comunas', () => 'Mora según ' + INE[CTX.i][1], () => `Comunas en cinco grupos iguales, de menos a más. Mora de la comuna del medio de cada grupo, % de la deuda ${quien()}`],
+  nubectx: ['comunas', () => 'Comuna por comuna', () => `Mora, %. Cada punto es una comuna y su tamaño es la deuda ${compara() ? 'del sistema' : quien()}. Toca una para verla arriba`],
+  grusuc: ['sucursales', () => 'Presencia según ' + INE[CTX.i][1], () => `Comunas en cinco grupos iguales, de menos a más. % de cada grupo con al menos una sucursal ${quien()}`],
+  sinsuc: ['sucursales', (D) => `${sinBanco(D).length} comunas sin sucursal de ningún banco`, () => `${INE[CTX.i][0]}, %. Las 12 con ${CTX.i === 2 ? 'menos internet fijo' : ['más pobreza', 'más dependencia', '', 'más hacinamiento'][CTX.i]}`],
+  rankclima: ['clima', () => AMENAZA[CLI.a][1], () => '% de la deuda de cada banco. Bancos con al menos 1% del total. Toca uno para seguirlo'],
   evclima: ['clima', () => 'Cómo ha cambiado esa parte', () => `% de la deuda en las mismas ${datos('clima').expuestas[CLI.a]} comunas. Desde 2008`],
   comclima: ['clima', () => 'En qué comunas expuestas está la deuda', () => `% de toda la deuda ${quien()}. Las 15 que más pesan`],
-  sevclima: ['clima', () => CLI.a === 'fuego' ? 'Las comunas más quemadas' : 'Las comunas donde más sube la sequía', (D) => CLI.a === 'fuego' ? 'Superficie quemada en su peor temporada, %. De 2014-2015 a 2023-2024. El incendio se anota entero en la comuna donde partió' : 'Aumento de los períodos de sequía hacia 2035-2065, puntos del índice de ARClim'],
+  sevclima: ['clima', () => AMENAZA[CLI.a][2], () => AMENAZA[CLI.a][3]],
   ranksec: ['clima', () => CLI.g === 'agro' ? 'Quién presta más a agro, forestal y pesca' : 'Quién presta más a sectores de transición', () => '% del crédito comercial de cada banco. Bancos con al menos 1% del total. Toca uno para seguirlo'],
   evsec: ['clima', () => CLI.g === 'agro' ? 'Agro, forestal y pesca en el tiempo' : 'Transición en el tiempo', () => `% del crédito comercial ${quien()}. Desde agosto de 2012`],
   regsec: ['clima', () => 'En qué regiones pesa más', () => `${CLI.g === 'agro' ? 'Agro, forestal y pesca' : 'Transición'}, % del crédito comercial ${quien()} en cada región`],
@@ -227,10 +282,10 @@ const TX = {
 };
 const texto = (j) => (el) => { const [id, ...f] = TX[el.dataset.g], D = datos(id); el.textContent = D ? f[j](D) : ''; };
 dash.draw('dtit', texto(0)); dash.draw('dsub', texto(1));
-dash.draw('dnota', (el) => { const D = datos(el.dataset.g); const g = el.dataset.g; if (g === 'climasec') { const X = datos('clima'); el.textContent = X ? `Datos de ${mesTxt(X.trimestres.at(-1))}. Fuente: CMF, colocaciones por actividad económica y región.` : ''; return; }
-  el.textContent = !D ? '' : g === 'clima' ? `Deuda de ${mesTxt(D.periodos.at(-1))}. Muestra dónde está la deuda, no cuánto se perdería. Fuente: CMF, morosidad por comuna; CONAF, incendios; ARClim, sequía.` : g === 'sucursales' ? `Datos hasta ${mesTxt(D.periodos.at(-1))}. Fuente: CMF, número de sucursales y personas por comuna.` : g === 'sectores' ? `Datos de ${mesTxt(D.periodos.at(-1))}. Fuente: CMF, colocaciones por actividad económica y región.` : `Datos de ${mesTxt(D.periodos.at(-1))}. Mide distinto que la mora de la página Bancos y su nivel es más bajo. La deuda puede estar registrada en la oficina del banco y no donde vive el deudor. Fuente: CMF, morosidad por comuna.`; });
+dash.draw('dnota', (el) => { const D = datos(el.dataset.g); const g = el.dataset.g; if (g === 'contexto') { el.textContent = 'Fuente: INE, SIET-Chile, 29 de diciembre de 2026. Datos de 2024, una foto y no una serie. Los cálculos son propios.'; return; } if (g === 'climasec') { const X = datos('clima'); el.textContent = X ? `Datos de ${mesTxt(X.trimestres.at(-1))}. Fuente: CMF, colocaciones por actividad económica y región.` : ''; return; }
+  el.textContent = !D ? '' : g === 'clima' ? `Deuda de ${mesTxt(D.periodos.at(-1))}. Muestra dónde está la deuda, no cuánto se perdería. Fuente: CMF, morosidad por comuna; CONAF, incendios; ARClim, sequía; INE, SIET-Chile, zonas de volcanes y tsunami.` : g === 'sucursales' ? `Datos hasta ${mesTxt(D.periodos.at(-1))}. Fuente: CMF, número de sucursales y personas por comuna.` : g === 'sectores' ? `Datos de ${mesTxt(D.periodos.at(-1))}. Fuente: CMF, colocaciones por actividad económica y región.` : `Datos de ${mesTxt(D.periodos.at(-1))}. Mide distinto que la mora de la página Bancos y su nivel es más bajo. La deuda puede estar registrada en la oficina del banco y no donde vive el deudor. Fuente: CMF, morosidad por comuna.`; });
 dash.draw('dleg', (el) => {
-  const barra = el.dataset.g.startsWith('bar') || ['rankcom', 'comclima', 'regsec', 'detsec'].includes(el.dataset.g), sinSis = document.body.dataset.pagina === 'sucursales';
+  const barra = el.dataset.g.startsWith('bar') || ['rankcom', 'comclima', 'regsec', 'detsec', 'gructx', 'grusuc'].includes(el.dataset.g), sinSis = document.body.dataset.pagina === 'sucursales';
   if (dash.data('panel').status !== 'ok' || !compara() && (sinSis || elegido() === '999')) { el.replaceChildren(); return; }
   el.replaceChildren(...(sinSis ? lista() : bancos()).map((b) => { const s = document.createElement('span'); if (compara()) s.append(raya(b)); else { const i = document.createElement('i'); i.style.background = barra && b === '999' ? 'var(--color-fg)' : color(b); if (barra && b === '999') i.style.width = '3px'; s.append(i); } s.append(nombreDe(b)); return s; }));
 });
