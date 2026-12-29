@@ -10,7 +10,7 @@
 <link rel="canonical" href="https://sebabecerra.github.io/monitor-bancos/sectores.html">
 <meta name="theme-color" content="#050608">
 <link rel="icon" href="web/favicon.png" type="image/png">
-<link rel="stylesheet" href="web/estilo.css?v=21">
+<link rel="stylesheet" href="web/estilo.css?v=22">
 </head>
 <body data-pagina="sectores">
 <main class="hoja">
@@ -37,9 +37,9 @@
     <p class="mb-sub" data-draw="dnota" data-g="sectores"></p>
     <div class="mb-ctl"><select class="dash-select" data-draw="selregion" aria-label="Región"></select><select class="dash-select" data-draw="selsector" aria-label="Sector económico"></select></div>
     <div class="mb-grid">
-    <div class="mb-card" id="d-sector"><h3 data-draw="dtit" data-g="barsector"></h3><p class="mb-sub" data-draw="dsub" data-g="barsector"></p><div class="mb-leg" data-draw="dleg" data-g="barsector"></div><div class="mb-box tall dash-skeleton" data-draw="barsector"></div></div>
-    <div class="mb-card" id="d-region"><h3 data-draw="dtit" data-g="barregion"></h3><p class="mb-sub" data-draw="dsub" data-g="barregion"></p><div class="mb-leg" data-draw="dleg" data-g="barregion"></div><div class="mb-box tall dash-skeleton" data-draw="barregion"></div></div>
-    <div class="mb-card mb-full" id="d-peso"><h3 data-draw="dtit" data-g="evsector"></h3><p class="mb-sub" data-draw="dsub" data-g="evsector"></p><div class="mb-leg" data-draw="dleg" data-g="evsector"></div><div class="mb-box dash-skeleton" data-draw="evsector"></div></div>
+    <div class="mb-card" id="d-sector" data-fuente="CMF"><h3 data-draw="dtit" data-g="barsector"></h3><p class="mb-sub" data-draw="dsub" data-g="barsector"></p><div class="mb-leg" data-draw="dleg" data-g="barsector"></div><div class="mb-box tall dash-skeleton" data-draw="barsector"></div></div>
+    <div class="mb-card" id="d-region" data-fuente="CMF"><h3 data-draw="dtit" data-g="barregion"></h3><p class="mb-sub" data-draw="dsub" data-g="barregion"></p><div class="mb-leg" data-draw="dleg" data-g="barregion"></div><div class="mb-box tall dash-skeleton" data-draw="barregion"></div></div>
+    <div class="mb-card mb-full" id="d-peso" data-fuente="CMF"><h3 data-draw="dtit" data-g="evsector"></h3><p class="mb-sub" data-draw="dsub" data-g="evsector"></p><div class="mb-leg" data-draw="dleg" data-g="evsector"></div><div class="mb-box dash-skeleton" data-draw="evsector"></div></div>
     </div>
   </section>
 
@@ -54,6 +54,6 @@
 <script src="web/d3.min.js"></script>
 <script src="web/base.js?v=16"></script>
 <script src="web/monitor.js?v=17"></script>
-<script src="web/detalle.js?v=4"></script>
+<script src="web/detalle.js?v=5"></script>
 </body>
 </html>

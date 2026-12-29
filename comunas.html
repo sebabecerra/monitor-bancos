@@ -10,7 +10,7 @@
 <link rel="canonical" href="https://sebabecerra.github.io/monitor-bancos/comunas.html">
 <meta name="theme-color" content="#050608">
 <link rel="icon" href="web/favicon.png" type="image/png">
-<link rel="stylesheet" href="web/estilo.css?v=21">
+<link rel="stylesheet" href="web/estilo.css?v=22">
 </head>
 <body data-pagina="comunas">
 <main class="hoja">
@@ -37,8 +37,8 @@
     <p class="mb-sub" data-draw="dnota" data-g="comunas"></p>
     <div class="mb-ctl"><select class="dash-select" data-draw="selregc" aria-label="Región de las comunas"></select><select class="dash-select" data-draw="selcomuna" aria-label="Comuna"></select><div class="mb-seg" role="group" aria-label="Orden de las comunas" data-draw="ordcom"></div></div>
     <div class="mb-grid">
-    <div class="mb-card" id="d-rank"><h3 data-draw="dtit" data-g="rankcom"></h3><p class="mb-sub" data-draw="dsub" data-g="rankcom"></p><div class="mb-leg" data-draw="dleg" data-g="rankcom"></div><div class="mb-box tall dash-skeleton" data-draw="rankcom"></div></div>
-    <div class="mb-card" id="d-evcom"><h3 data-draw="dtit" data-g="evcom"></h3><p class="mb-sub" data-draw="dsub" data-g="evcom"></p><div class="mb-leg" data-draw="dleg" data-g="evcom"></div><div class="mb-box tall dash-skeleton" data-draw="evcom"></div></div>
+    <div class="mb-card" id="d-rank" data-fuente="CMF"><h3 data-draw="dtit" data-g="rankcom"></h3><p class="mb-sub" data-draw="dsub" data-g="rankcom"></p><div class="mb-leg" data-draw="dleg" data-g="rankcom"></div><div class="mb-box tall dash-skeleton" data-draw="rankcom"></div></div>
+    <div class="mb-card" id="d-evcom" data-fuente="CMF"><h3 data-draw="dtit" data-g="evcom"></h3><p class="mb-sub" data-draw="dsub" data-g="evcom"></p><div class="mb-leg" data-draw="dleg" data-g="evcom"></div><div class="mb-box tall dash-skeleton" data-draw="evcom"></div></div>
     </div>
   </section>
   <section class="mb-sec" id="contexto">
@@ -46,8 +46,8 @@
     <p class="mb-sub" data-draw="dnota" data-g="contexto"></p>
     <div class="mb-ctl"><div class="mb-seg varios" role="group" aria-label="Indicador de la comuna" data-draw="selctx"></div></div>
     <div class="mb-grid">
-    <div class="mb-card" id="d-gructx"><h3 data-draw="dtit" data-g="gructx"></h3><p class="mb-sub" data-draw="dsub" data-g="gructx"></p><div class="mb-leg" data-draw="dleg" data-g="gructx"></div><div class="mb-box dash-skeleton" data-draw="gructx"></div></div>
-    <div class="mb-card" id="d-nubectx"><h3 data-draw="dtit" data-g="nubectx"></h3><p class="mb-sub" data-draw="dsub" data-g="nubectx"></p><div class="mb-box dash-skeleton" data-draw="nubectx"></div></div>
+    <div class="mb-card" id="d-gructx" data-fuente="CMF · INE"><h3 data-draw="dtit" data-g="gructx"></h3><p class="mb-sub" data-draw="dsub" data-g="gructx"></p><div class="mb-leg" data-draw="dleg" data-g="gructx"></div><div class="mb-box dash-skeleton" data-draw="gructx"></div></div>
+    <div class="mb-card" id="d-nubectx" data-fuente="CMF · INE"><h3 data-draw="dtit" data-g="nubectx"></h3><p class="mb-sub" data-draw="dsub" data-g="nubectx"></p><div class="mb-box dash-skeleton" data-draw="nubectx"></div></div>
     </div>
   </section>
 
@@ -60,10 +60,10 @@
   </ul></details>
 </div>
 </main>
-<footer class="pie"><div class="hoja"><p>Elaborado por <a href="https://sebabecerra.github.io/es/">Sebastián Becerra</a> con datos públicos de la <a href="https://www.cmfchile.cl/">Comisión para el Mercado Financiero (CMF)</a>. No es una publicación oficial de la CMF.</p></div></footer>
+<footer class="pie"><div class="hoja"><p>Elaborado por <a href="https://sebabecerra.github.io/es/">Sebastián Becerra</a> con datos públicos de la <a href="https://www.cmfchile.cl/">Comisión para el Mercado Financiero (CMF)</a> y el <a href="https://www.siet-chile.cl/">INE</a>. No es una publicación oficial de esas instituciones.</p></div></footer>
 <script src="web/d3.min.js"></script>
 <script src="web/base.js?v=16"></script>
 <script src="web/monitor.js?v=17"></script>
-<script src="web/detalle.js?v=4"></script>
+<script src="web/detalle.js?v=5"></script>
 </body>
 </html>

@@ -10,7 +10,7 @@
 <link rel="canonical" href="https://sebabecerra.github.io/monitor-bancos/sucursales.html">
 <meta name="theme-color" content="#050608">
 <link rel="icon" href="web/favicon.png" type="image/png">
-<link rel="stylesheet" href="web/estilo.css?v=21">
+<link rel="stylesheet" href="web/estilo.css?v=22">
 </head>
 <body data-pagina="sucursales">
 <main class="hoja">
@@ -37,10 +37,10 @@
     <p class="mb-sub" data-draw="dnota" data-g="sucursales"></p>
     <div class="mb-ctl"><select class="dash-select" data-draw="selregs" aria-label="Región"></select><select class="dash-select" data-draw="selcoms" aria-label="Comuna"></select></div>
     <div class="mb-grid">
-    <div class="mb-card" id="d-evsuc"><h3 data-draw="dtit" data-g="evsuc"></h3><p class="mb-sub" data-draw="dsub" data-g="evsuc"></p><div class="mb-leg" data-draw="dleg" data-g="evsuc"></div><div class="mb-box dash-skeleton" data-draw="evsuc"></div></div>
-    <div class="mb-card" id="d-evper"><h3 data-draw="dtit" data-g="evper"></h3><p class="mb-sub" data-draw="dsub" data-g="evper"></p><div class="mb-leg" data-draw="dleg" data-g="evper"></div><div class="mb-box dash-skeleton" data-draw="evper"></div></div>
-    <div class="mb-card" id="d-ranksuc"><h3 data-draw="dtit" data-g="ranksuc"></h3><p class="mb-sub" data-draw="dsub" data-g="ranksuc"></p><div class="mb-leg" data-draw="dleg" data-g="ranksuc"></div><div class="mb-box tall dash-skeleton" data-draw="ranksuc"></div></div>
-    <div class="mb-card" id="d-cambiosuc"><h3 data-draw="dtit" data-g="cambiosuc"></h3><p class="mb-sub" data-draw="dsub" data-g="cambiosuc"></p><div class="mb-leg" data-draw="dleg" data-g="cambiosuc"></div><div class="mb-box tall dash-skeleton" data-draw="cambiosuc"></div></div>
+    <div class="mb-card" id="d-evsuc" data-fuente="CMF"><h3 data-draw="dtit" data-g="evsuc"></h3><p class="mb-sub" data-draw="dsub" data-g="evsuc"></p><div class="mb-leg" data-draw="dleg" data-g="evsuc"></div><div class="mb-box dash-skeleton" data-draw="evsuc"></div></div>
+    <div class="mb-card" id="d-evper" data-fuente="CMF"><h3 data-draw="dtit" data-g="evper"></h3><p class="mb-sub" data-draw="dsub" data-g="evper"></p><div class="mb-leg" data-draw="dleg" data-g="evper"></div><div class="mb-box dash-skeleton" data-draw="evper"></div></div>
+    <div class="mb-card" id="d-ranksuc" data-fuente="CMF"><h3 data-draw="dtit" data-g="ranksuc"></h3><p class="mb-sub" data-draw="dsub" data-g="ranksuc"></p><div class="mb-leg" data-draw="dleg" data-g="ranksuc"></div><div class="mb-box tall dash-skeleton" data-draw="ranksuc"></div></div>
+    <div class="mb-card" id="d-cambiosuc" data-fuente="CMF"><h3 data-draw="dtit" data-g="cambiosuc"></h3><p class="mb-sub" data-draw="dsub" data-g="cambiosuc"></p><div class="mb-leg" data-draw="dleg" data-g="cambiosuc"></div><div class="mb-box tall dash-skeleton" data-draw="cambiosuc"></div></div>
     </div>
   </section>
   <section class="mb-sec" id="contexto">
@@ -48,11 +48,11 @@
     <p class="mb-sub" data-draw="dnota" data-g="contexto"></p>
     <div class="mb-ctl"><div class="mb-seg varios" role="group" aria-label="Indicador de la comuna" data-draw="selctx"></div></div>
     <div class="mb-grid">
-    <div class="mb-card" id="d-grusuc"><h3 data-draw="dtit" data-g="grusuc"></h3><p class="mb-sub" data-draw="dsub" data-g="grusuc"></p><div class="mb-leg" data-draw="dleg" data-g="grusuc"></div><div class="mb-box dash-skeleton" data-draw="grusuc"></div></div>
-    <div class="mb-card" id="d-sinsuc"><h3 data-draw="dtit" data-g="sinsuc"></h3><p class="mb-sub" data-draw="dsub" data-g="sinsuc"></p><div class="mb-box dash-skeleton" data-draw="sinsuc"></div></div>
+    <div class="mb-card" id="d-grusuc" data-fuente="CMF · INE"><h3 data-draw="dtit" data-g="grusuc"></h3><p class="mb-sub" data-draw="dsub" data-g="grusuc"></p><div class="mb-leg" data-draw="dleg" data-g="grusuc"></div><div class="mb-box dash-skeleton" data-draw="grusuc"></div></div>
+    <div class="mb-card" id="d-sinsuc" data-fuente="CMF · INE"><h3 data-draw="dtit" data-g="sinsuc"></h3><p class="mb-sub" data-draw="dsub" data-g="sinsuc"></p><div class="mb-box dash-skeleton" data-draw="sinsuc"></div></div>
     </div>
   </section>
-  <section class="mb-card" id="tabla-suc">
+  <section class="mb-card" id="tabla-suc" data-fuente="CMF">
     <h2 data-draw="dtit" data-g="tablasuc"></h2>
     <p class="mb-sub" data-draw="dsub" data-g="tablasuc"></p>
     <div class="mb-wrap"><table class="mb-cmp"><thead><tr><th scope="col">Banco</th><th scope="col" data-draw="colsuc"></th><th scope="col">Sucursales hoy</th><th scope="col">Cambio</th><th scope="col">Personas</th><th scope="col">Personas por sucursal</th></tr></thead><tbody data-draw="tablasuc"></tbody></table></div>
@@ -69,10 +69,10 @@
   </ul></details>
 </div>
 </main>
-<footer class="pie"><div class="hoja"><p>Elaborado por <a href="https://sebabecerra.github.io/es/">Sebastián Becerra</a> con datos públicos de la <a href="https://www.cmfchile.cl/">Comisión para el Mercado Financiero (CMF)</a>. No es una publicación oficial de la CMF.</p></div></footer>
+<footer class="pie"><div class="hoja"><p>Elaborado por <a href="https://sebabecerra.github.io/es/">Sebastián Becerra</a> con datos públicos de la <a href="https://www.cmfchile.cl/">Comisión para el Mercado Financiero (CMF)</a> y el <a href="https://www.siet-chile.cl/">INE</a>. No es una publicación oficial de esas instituciones.</p></div></footer>
 <script src="web/d3.min.js"></script>
 <script src="web/base.js?v=16"></script>
 <script src="web/monitor.js?v=17"></script>
-<script src="web/detalle.js?v=4"></script>
+<script src="web/detalle.js?v=5"></script>
 </body>
 </html>

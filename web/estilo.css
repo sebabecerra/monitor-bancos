@@ -34,6 +34,7 @@ main.hoja{padding-top:32px}
 .mb button:focus-visible,.mb tr:focus-visible{outline:2px solid var(--color-fg);outline-offset:-2px}
 .mb-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
 .mb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.mb-card[data-fuente]::after{content:"Fuente: " attr(data-fuente);margin-top:auto;padding-top:8px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
 .mb-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:16px;min-width:0;display:flex;flex-direction:column;gap:6px}
 .mb-kpi .v{font-family:var(--font-anthropic-serif);font-size:26px;line-height:1.15;white-space:nowrap}
 .mb-kpi .d{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);min-height:2.7em}

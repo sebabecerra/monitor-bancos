@@ -164,7 +164,8 @@ const AMENAZA = {
   tsunami: ['Tsunami', 'Deuda en comunas con viviendas en zona de tsunami', 'Las comunas con más viviendas en zona de tsunami', 'Viviendas urbanas en zona de inundación por tsunami, %', '%', 0]
 };
 const expuesta = (c) => c[2][AM[CLI.a] - 1];
-const deClima = () => redibuja('selamenaza', 'selgrupo', 'dtit', 'dsub', 'dleg', 'rankclima', 'evclima', 'comclima', 'sevclima', 'ranksec', 'evsec', 'regsec', 'detsec');
+const ORIGEN = {fuego: 'CONAF', seco: 'ARClim', volcan: 'INE', tsunami: 'INE'};
+const deClima = () => { ['rankclima', 'evclima', 'comclima'].forEach((k) => { document.getElementById('d-' + k).dataset.fuente = 'CMF · ' + ORIGEN[CLI.a]; }); document.getElementById('d-sevclima').dataset.fuente = CLI.a === 'fuego' ? 'CONAF · INE' : ORIGEN[CLI.a]; redibuja('selamenaza', 'selgrupo', 'dtit', 'dsub', 'dleg', 'rankclima', 'evclima', 'comclima', 'sevclima', 'ranksec', 'evsec', 'regsec', 'detsec'); };
 const boton = (op, ver, pon) => (el) => el.replaceChildren(...op.map(([k, n]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.setAttribute('aria-pressed', String(k === ver())); b.onclick = () => { pon(k); deClima(); [...el.children].find((x) => x.getAttribute('aria-pressed') === 'true')?.focus(); }; return b; }));
 dash.draw('selamenaza', boton(Object.entries(AMENAZA).map(([k, x]) => [k, x[0]]), () => CLI.a, (k) => { CLI.a = k; }));
 dash.draw('selgrupo', boton([['agro', 'Agro, forestal y pesca'], ['tran', 'Transición']], () => CLI.g, (k) => { CLI.g = k; }));
