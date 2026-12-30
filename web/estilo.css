@@ -79,6 +79,6 @@ button.mb-chip{cursor:pointer}button.mb-chip:hover{border-color:var(--color-fg-m
 .mb-cmp th{color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium);vertical-align:bottom}
 .mb-sec{display:grid;gap:16px;margin-top:12px}.mb-sec h2{font-family:var(--font-anthropic-serif);font-weight:400;font-size:26px;line-height:1.2;margin-bottom:4px}
 .mb-barra{cursor:pointer}.mb-barra:hover text{fill:var(--color-fg)}.mb-barra:focus-visible{outline:2px solid var(--acento)}
-.mb-menu{display:flex;flex-wrap:wrap;gap:4px 28px;border-bottom:1px solid var(--color-border-line)}.mb-menu a{color:var(--color-fg-muted);text-decoration:none;font-size:16px;padding:10px 0;border-bottom:3px solid transparent;margin-bottom:-1px}.mb-menu a:hover{color:var(--color-fg)}.mb-menu a[aria-current]{color:var(--color-fg);border-color:var(--naranja)}
+.mb-top .mb-menu{margin:0 0 20px}.mb-menu{display:flex;flex-wrap:wrap;gap:4px 28px;border-bottom:1px solid var(--color-border-line)}.mb-menu a{color:var(--color-fg-muted);text-decoration:none;font-size:16px;padding:10px 0;border-bottom:3px solid transparent;margin-bottom:-1px}.mb-menu a:hover{color:var(--color-fg)}.mb-menu a[aria-current]{color:var(--color-fg);border-color:var(--naranja)}
 @media(max-width:760px){.mb-menu{gap:0 18px}.mb-menu a{font-size:14px}}
 #tabla-bancos th,#tabla-bancos td{padding-left:5px;padding-right:5px}
