@@ -60,7 +60,7 @@ Espera unos dos minutos, abre el [monitor](https://sebabecerra.github.io/monitor
 | Balances, resultados, mora, solvencia, UF, mora por comuna, indicadores del INE | Solos, con las celdas 2 a 9 |
 | Sucursales por comuna | La CMF las publica solo en [BEST+](https://best.cmfchile.cl/datos/reportes?filtrar=sucursales), sin enlace directo. Descarga el mes, guárdalo en `bancos/data/raw/sucursales` y corre las celdas 6 y 9 |
 | Crédito por sector y región | También está solo en BEST+. Va en `bancos/data/processed/clima/credito_sector_region_banco.csv.gz` |
-| Memorias de los bancos | Una vez al año, desde abril. Agrega los enlaces nuevos en `codigo/memorias_enlaces.csv`, copia el `memorias_cifras.csv` que deja el notebook a `codigo` y corre `python codigo/memorias.py` |
+| Memorias de los bancos | Una vez al año, desde abril. Agrega los enlaces nuevos en `codigo/memorias_enlaces.csv`, los años nuevos que tenga la CMF en `codigo/memorias_cmf_bancos.csv`, copia `memorias_cifras.csv` y `memorias_datos.csv`, que deja el notebook, a `codigo` y corre `python codigo/memorias.py` |
 | Incendios (CONAF) y sequía (ARClim) | Una vez al año o menos, a mano, en `bancos/data/processed/clima` |
 
 ## Si algo falla
@@ -84,8 +84,8 @@ La clave de la [API de la CMF](https://api.cmfchile.cl/) es gratuita y va solo e
 |---|---|
 | `index.html`, `sectores.html`, `comunas.html`, `clima.html`, `sucursales.html` | Las cinco páginas de gráficos |
 | `catalogo.html`, `web/catalogo.js`, `web/catalogo.css` | El buscador de datos |
-| `memorias.html`, `web/memorias.js`, `web/memorias.css` | Enlaces a las memorias y comparación de cifras |
-| `codigo/memorias.py`, `codigo/memorias_enlaces.csv`, `codigo/memorias_cmf.csv`, `codigo/memorias_cifras.csv` | Arman `datos/memorias.json`. Los enlaces se agregan a mano en `memorias_enlaces.csv`, una fila por banco y año |
+| `memorias.html`, `web/memorias.js`, `web/memorias.css` | Comparación de cifras, buscador de todos los datos de las memorias y enlaces a los PDF |
+| `codigo/memorias.py`, `codigo/memorias_enlaces.csv`, `codigo/memorias_cmf.csv`, `codigo/memorias_cmf_bancos.csv`, `codigo/memorias_preguntas.csv`, `codigo/memorias_cifras.csv`, `codigo/memorias_datos.csv` | Arman `datos/memorias.json`, `datos/memorias_datos.json` y `datos/memorias_datos.csv`. `memorias_preguntas.csv` trae en español las preguntas del formulario SASB. Los enlaces se agregan a mano en `memorias_enlaces.csv`, una fila por banco y año |
 | `experimental.html`, `web/red.js`, `web/red.css` | La red de bancos por cartera común. Se calcula en el navegador con `datos/sectores.json`, sin pasos extra al actualizar |
 | `codigo/catalogo.py` | Las descripciones de tablas y variables. Arma `datos/catalogo.json`. Si agregas un dato al monitor, descríbelo aquí |
 | `datos/cuentas.json` | Códigos de los balances y resultados de la CMF, con su nombre |
